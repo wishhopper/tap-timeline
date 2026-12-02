@@ -1,133 +1,140 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="打卡">
-<meta name="theme-color" content="#fff1f8">
+<meta name="apple-mobile-web-app-title" content="Tap">
+<meta name="theme-color" content="#fff4fa">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <title>Tap Timeline</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: bubbly Y2K sticker diary — playful, but tidy enough to read numbers fast
-   IDEA: a sheet of glossy jelly stickers you press onto the day
-   PICTURE: the big jelly-button grid, then the day's ribbon of hanging times; stats get a time-of-day dot chart
-   COLOUR+TYPE: bubblegum pink, lilac, blush ground (night: deep grape); ZCOOL KuaiLe titles, Fredoka numerals
-   LAYOUT: one 640px column, sticky tab bar, everything stacks on a phone */
-:root{color-scheme:light dark;
---bg:light-dark(#fff1f8,#1b1430);--card:light-dark(#ffffff,#271d42);--ink:light-dark(#3b1f4f,#f7ecff);
---mute:light-dark(#8b6f9e,#b8a5d0);--line:light-dark(#f3d4ea,#3d305e);--pink:#ff5fae;--lilac:#a985ff;
---soft:light-dark(#ffe3f2,#33265a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: sweet, bubbly, a little silly — a macaron box you open every morning
+   IDEA: a sticker sheet of macaron-coloured jelly buttons, each emoji sitting in a white sticker circle
+   PICTURE: the 4×4 button sheet is the first screen; a smiling macaron mascot in the header
+   COLOUR+TYPE: strawberry-cream ground with polka dots, 16 macaron pastels, plum ink; Cherry Bomb One titles, Fredoka body
+   LAYOUT: one 640px column, sticky pill tabs, cards with sticker shadows */
+:root{color-scheme:light;--bg:#fff4fa;--card:#fff;--ink:#5b3a5e;--mute:#a283a8;--line:#ffd9ec;--pink:#ff8cc0;--shadow:#ffe1ef;--soft:#fff0f7}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Fredoka",-apple-system,"PingFang SC","Hiragino Sans","Noto Sans SC",sans-serif;overflow-x:clip;
-background-image:radial-gradient(circle at 12% 8%,light-dark(#ffd6ee,#3a2366) 0 120px,transparent 260px),radial-gradient(circle at 92% 30%,light-dark(#e6dbff,#2a2a6a) 0 90px,transparent 240px)}
+body{margin:0;color:var(--ink);font:16px/1.5 "Fredoka",-apple-system,"PingFang SC","Hiragino Sans",sans-serif;overflow-x:clip;
+background-color:var(--bg);background-image:radial-gradient(#ffd3e8 1.6px,transparent 1.8px),radial-gradient(#e2d6ff 1.6px,transparent 1.8px);background-size:26px 26px;background-position:0 0,13px 13px}
 body.big{zoom:1.14}
-.wrap{max-width:640px;margin:0 auto;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-header{display:flex;align-items:center;gap:10px;padding:18px 0 8px}
-h1{font:400 30px/1.05 "ZCOOL KuaiLe","Fredoka",sans-serif;margin:0;flex:1;letter-spacing:.5px}
-h1 span{background:linear-gradient(90deg,var(--pink),var(--lilac));-webkit-background-clip:text;background-clip:text;color:transparent}
-.mini{border:1.5px solid var(--line);background:var(--card);color:var(--mute);border-radius:12px;height:34px;min-width:34px;padding:0 8px;font:600 13px "Fredoka";cursor:pointer}
-#sync{font-size:13px;color:var(--mute);margin:0 0 10px;display:flex;align-items:center;gap:6px}
-#sync i{width:8px;height:8px;border-radius:50%;background:#bbb;display:inline-block}#sync.ok i{background:#3fcf8e}#sync.warn i{background:#ffb02e}
-nav{position:sticky;top:env(safe-area-inset-top);z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border:1.5px solid var(--line);border-radius:18px;margin-bottom:16px}
-nav button{height:40px;border:0;border-radius:13px;background:none;color:var(--mute);font:600 15px "Fredoka";cursor:pointer}
-nav button[aria-selected=true]{background:linear-gradient(180deg,#ff8cc6,var(--pink));color:#fff;box-shadow:inset 0 2px 0 #ffffff70,0 3px 0 #d63d8b}
-.bar{display:flex;align-items:center;gap:8px;margin:0 0 12px}
-.bar b{flex:1;text-align:center;font:400 20px "ZCOOL KuaiLe","Fredoka";white-space:nowrap}
-.arrow{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 18px "Fredoka";cursor:pointer}
-.arrow:disabled{opacity:.3}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.tap{--c:#ffb5da;position:relative;border:0;border-radius:22px;padding:12px 6px 10px;cursor:pointer;color:#4a2c5a;text-align:center;
-background:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,#fff),var(--c));box-shadow:inset 0 3px 0 #ffffffb0,inset 0 -3px 0 #0000000d,0 5px 0 color-mix(in srgb,var(--c) 72%,#7a5a8a);transition:transform .08s}
-.tap:active{transform:translateY(4px);box-shadow:inset 0 3px 0 #ffffffb0,0 1px 0 color-mix(in srgb,var(--c) 72%,#7a5a8a)}
-.tap .em{display:block;font-size:30px;line-height:1.15}
-.tap b{display:block;font:600 16px "Fredoka","PingFang SC",sans-serif}
-.tap small{display:block;font:500 12px "Fredoka";color:#6e4f80;white-space:nowrap}
-.tap.pop{animation:pop .35s}
-@keyframes pop{40%{transform:scale(1.08)}}
+.wrap{max-width:640px;margin:0 auto;padding:env(safe-area-inset-top) max(14px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:10px;padding:16px 0 6px}
+header svg{width:52px;height:52px;flex:none;filter:drop-shadow(0 3px 0 #ffd0e6)}
+h1{font:400 32px/1 "Cherry Bomb One","Fredoka",sans-serif;margin:0;flex:1;color:#ff7fb8;text-shadow:2px 2px 0 #fff,4px 4px 0 #ffd6ea;letter-spacing:.5px}
+.mini{border:2px solid var(--line);background:#fff;color:var(--mute);border-radius:14px;height:36px;min-width:40px;padding:0 8px;font:700 14px "Fredoka";cursor:pointer;box-shadow:0 3px 0 var(--shadow)}
+#sync{font-size:13px;color:var(--mute);margin:2px 0 12px;display:flex;align-items:center;gap:6px}
+#sync i{width:8px;height:8px;border-radius:50%;background:#8fdcb6;display:inline-block}#sync.warn i{background:#ffc46b}
+nav{position:sticky;top:env(safe-area-inset-top);z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:6px;background:#ffffffe6;backdrop-filter:blur(10px);border:2px solid var(--line);border-radius:22px;margin-bottom:16px;box-shadow:0 4px 0 var(--shadow)}
+nav button{height:40px;border:0;border-radius:16px;background:none;color:var(--mute);font:600 15px "Fredoka";cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);background:var(--tc);box-shadow:inset 0 2px 0 #ffffffa0,0 3px 0 color-mix(in srgb,var(--tc) 70%,#a07aa8)}
+.bar{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+.bar b{flex:1;text-align:center;font:400 21px "Cherry Bomb One","Fredoka";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arrow{width:44px;height:44px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);font:700 20px "Fredoka";cursor:pointer;box-shadow:0 3px 0 var(--shadow)}
+.arrow:disabled{opacity:.35}
+.hint{color:var(--mute);text-align:center;font-size:14px;margin:-6px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.tap{--c:#ffb5da;border:0;border-radius:22px;padding:9px 3px 8px;cursor:pointer;color:var(--ink);text-align:center;
+background:radial-gradient(circle at 30% 18%,#ffffff90 0 10%,transparent 34%),linear-gradient(180deg,color-mix(in srgb,var(--c) 55%,#fff),var(--c));
+box-shadow:inset 0 2px 0 #ffffffc0,0 5px 0 color-mix(in srgb,var(--c) 70%,#9a7aa6);transition:transform .08s}
+.tap:active{transform:translateY(4px);box-shadow:inset 0 2px 0 #ffffffc0,0 1px 0 color-mix(in srgb,var(--c) 70%,#9a7aa6)}
+.tap .em{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 4px;border-radius:50%;background:#fff;font-size:24px;line-height:1;box-shadow:0 2px 0 color-mix(in srgb,var(--c) 60%,#c9b0cf)}
+.tap b{display:block;font:600 13px/1.15 "Fredoka";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tap small{display:block;font:500 11px "Fredoka";color:#8a6a90;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tap.pop{animation:pop .4s}
+@keyframes pop{35%{transform:scale(1.1) rotate(-3deg)}70%{transform:scale(.97) rotate(2deg)}}
 @media(prefers-reduced-motion:reduce){.tap.pop{animation:none}}
-.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:16px;margin-top:16px}
-.card h2{font:400 19px "ZCOOL KuaiLe","Fredoka";margin:0 0 10px}
+.card{background:#fff;border:2px solid var(--line);border-radius:26px;padding:16px;margin-top:18px;box-shadow:0 6px 0 var(--shadow)}
+.card h2{font:400 20px "Cherry Bomb One","Fredoka";margin:0 0 10px;color:#ff7fb8}
+.card h2::before{content:"♡ ";color:#ffb8d8}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1.5px solid var(--line);background:var(--soft);border-radius:999px;padding:3px 10px;font-size:14px;white-space:nowrap;color:var(--ink)}
-button.chip{cursor:pointer;min-height:34px}button.chip.off{opacity:.35;text-decoration:line-through}
-.tl{list-style:none;margin:0;padding:0}
-.tl li{display:grid;grid-template-columns:64px 14px minmax(0,1fr);align-items:start;gap:10px;padding:8px 4px;border-radius:12px;cursor:pointer}
+.chip{border:0;background:var(--c,#fff0f7);border-radius:999px;padding:4px 11px;font:500 13px "Fredoka";white-space:nowrap;color:var(--ink);cursor:pointer;min-height:32px}
+.chip.off{opacity:.35;text-decoration:line-through}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:31px;top:14px;bottom:14px;border-left:2.5px dotted #ffc3df}
+.tl li{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:12px;padding:6px 4px;border-radius:16px;cursor:pointer}
 .tl li:hover{background:var(--soft)}
-.tl time{font:600 18px "Fredoka";text-align:right;white-space:nowrap;padding-top:1px}
-.tl .dot{width:14px;height:14px;border-radius:50%;margin-top:6px;box-shadow:0 0 0 3px var(--card),0 0 0 4.5px var(--line)}
-.tl .nt{display:block;font-size:13px;color:var(--mute)}
+.tl time{justify-self:center;font:600 14px "Fredoka";white-space:nowrap;padding:3px 9px;border-radius:999px;background:var(--c);box-shadow:0 2px 0 color-mix(in srgb,var(--c) 70%,#b293b9)}
+.tl .nm{font-weight:500}.tl .nt{display:block;font-size:13px;color:var(--mute)}
 .empty{color:var(--mute);text-align:center;padding:18px 0;font-size:15px}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.kpi{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px}
-.kpi small{display:block;color:var(--mute);font-size:13px}
-.kpi b{display:block;font:600 clamp(22px,6vw,30px)/1.1 "Fredoka";white-space:nowrap}
-.kpi em{font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}
-.fig{position:relative;min-height:380px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg .gl{stroke:var(--line);stroke-width:1}svg text{fill:var(--mute);font:500 11px "Fredoka"}svg .we{fill:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.kpi{background:var(--c);border-radius:22px;padding:11px 12px;box-shadow:inset 0 2px 0 #ffffffa0,0 4px 0 color-mix(in srgb,var(--c) 70%,#b293b9)}
+.kpi small{display:block;font-size:12.5px;color:#7b5b80}
+.kpi b{display:block;font:600 clamp(21px,6vw,28px)/1.1 "Fredoka";white-space:nowrap}
+.kpi em{display:block;font-style:normal;font-size:11.5px;color:#7b5b80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fig{position:relative;min-height:360px}.fig.sm{min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg .gl{stroke:#ffe3f0;stroke-width:1.2}svg text{fill:var(--mute);font:500 11px "Fredoka"}svg .we{fill:#fff6fb}svg .lab{fill:var(--ink);font-weight:600}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{color:var(--mute);font-weight:500;text-align:right;padding:6px 4px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:500;text-align:right;padding:6px 4px;border-bottom:2px dotted var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-.up{color:#e0457b}.dn{color:#3a8fd8}
+td{padding:7px 4px;border-bottom:1px dotted var(--line);text-align:right;white-space:nowrap}
+.up{color:#f2679f}.dn{color:#5fa3dd}
 .scroll{overflow-x:auto}
-.heat td{text-align:center;padding:6px 2px;font-size:12px;border:0}
-.heat td span{display:block;border-radius:8px;padding:4px 0;min-width:22px}
+.heat td{text-align:center;padding:3px 1px;font-size:12px;border:0}
+.heat td span{display:block;border-radius:9px;padding:4px 0;min-width:20px}
 .heat th{text-align:center;padding:4px 1px;border:0;font-size:11px}
 .foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.btn{height:44px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Fredoka","PingFang SC";cursor:pointer}
-.btn.pri{border:0;color:#fff;background:linear-gradient(180deg,#ff8cc6,var(--pink));box-shadow:inset 0 2px 0 #ffffff70,0 3px 0 #d63d8b}
-.btn.del{color:#e0457b}
-textarea{width:100%;height:120px;margin-top:10px;font:13px monospace;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,180%);transition:transform .25s;z-index:20;display:flex;align-items:center;gap:6px;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:999px;box-shadow:0 8px 24px #0003;max-width:calc(100vw - 24px)}
+.btn{height:44px;padding:0 16px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);font:600 15px "Fredoka";cursor:pointer;box-shadow:0 3px 0 var(--shadow)}
+.btn.pri{border:0;background:linear-gradient(180deg,#ffc2dd,#ff9cc9);box-shadow:inset 0 2px 0 #ffffffa0,0 3px 0 #e98bb6}
+.btn.del{color:#f2679f}
+textarea{width:100%;height:120px;margin-top:10px;font:13px ui-monospace,monospace;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);padding:8px}
+.note{color:var(--mute);font-size:13px;margin:10px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,200%);transition:transform .25s;z-index:20;display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);color:var(--ink);padding:6px 6px 6px 16px;border-radius:999px;box-shadow:0 6px 0 var(--shadow),0 10px 24px #c08aa830;max-width:calc(100vw - 24px)}
 #toast.show{transform:translate(-50%,0)}
-#toast button{border:0;background:#ffffff26;color:inherit;border-radius:999px;height:36px;padding:0 12px;font:600 14px "Fredoka","PingFang SC";cursor:pointer;white-space:nowrap}
-#toast span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sheet{position:fixed;inset:0;z-index:30;background:#1b143080;display:none;align-items:flex-end;justify-content:center}
+#toast button{border:0;background:#ffe3f0;color:inherit;border-radius:999px;height:36px;padding:0 12px;font:600 14px "Fredoka";cursor:pointer;white-space:nowrap}
+#toast span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+#sheet{position:fixed;inset:0;z-index:30;background:#6b4a7055;display:none;align-items:flex-end;justify-content:center}
 #sheet.show{display:flex}
-#sheet form{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px calc(26px + env(safe-area-inset-bottom));display:grid;gap:12px}
-#sheet h3{margin:0;font:400 21px "ZCOOL KuaiLe","Fredoka"}
+#sheet form{background:#fff;width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:12px 18px calc(24px + env(safe-area-inset-bottom));display:grid;gap:12px;border-top:3px solid var(--line)}
+#sheet form::before{content:"";justify-self:center;width:44px;height:5px;border-radius:9px;background:var(--line)}
+#sheet h3{margin:0;font:400 22px "Cherry Bomb One","Fredoka";color:#ff7fb8}
 #sheet label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-#sheet input,#sheet select{height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px "Fredoka","PingFang SC";padding:0 12px;width:100%}
+#sheet input,#sheet select{height:48px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:16px "Fredoka";padding:0 12px;width:100%}
+#ev{font-size:22px;font-weight:600;text-align:center}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
-@media(max-width:380px){.tap .em{font-size:26px}.kpi b{font-size:21px}}
+:focus-visible{outline:3px solid #c7a6ff;outline-offset:2px}
+@media(max-width:370px){.tap .em{width:38px;height:38px;font-size:21px}.tap b{font-size:12px}.kpi b{font-size:20px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1><span>Tap</span> Timeline</h1><button class="mini" id="zoom" title="字号">A+</button></header>
-<p id="sync" class="ok"><i></i><span>记录保存在这台手机里</span></p>
+<header>
+<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="22" rx="26" ry="15" fill="#ffb5d6"/><ellipse cx="32" cy="19" rx="22" ry="9" fill="#ffc9e2"/><rect x="7" y="29" width="50" height="8" rx="4" fill="#fffaf0"/><ellipse cx="32" cy="42" rx="26" ry="14" fill="#ffb5d6"/><circle cx="23" cy="42" r="2.6" fill="#5b3a5e"/><circle cx="41" cy="42" r="2.6" fill="#5b3a5e"/><ellipse cx="17.5" cy="47" rx="4" ry="2.4" fill="#ff8ab9" opacity=".7"/><ellipse cx="46.5" cy="47" rx="4" ry="2.4" fill="#ff8ab9" opacity=".7"/><path d="M28 46q4 4 8 0" stroke="#5b3a5e" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="22" cy="16" r="2.5" fill="#fff" opacity=".8"/></svg>
+<h1>Tap Timeline</h1><button class="mini" id="zoom" title="Bigger text">A+</button></header>
+<p id="sync"><i></i><span>Saved on this phone</span></p>
 <nav role="tablist">
-<button data-v="today" aria-selected="true">Today</button><button data-v="week">Week</button><button data-v="month">Month</button><button data-v="year">Year</button>
+<button data-v="today" style="--tc:#ffc9e2" aria-selected="true">Today</button><button data-v="week" style="--tc:#bdeed8">Week</button><button data-v="month" style="--tc:#dccbfb">Month</button><button data-v="year" style="--tc:#ffe9a3">Year</button>
 </nav>
 <main id="main"></main>
 </div>
-<div id="toast"><span id="tmsg"></span><button id="tundo">撤销</button><button id="tedit">改时间</button></div>
-<div id="sheet"><form id="ef">
-<h3 id="etitle">编辑记录</h3>
-<label>项目<select id="ek"></select></label>
-<div class="row2"><label>日期<input type="date" id="ed" required></label><label>时间<input type="time" id="et" required></label></div>
-<label>备注（可不填）<input id="en" maxlength="80" placeholder="比如：燕麦+酸奶 / 布洛芬 1 片"></label>
-<div class="foot"><button type="submit" class="btn pri">保存</button><button type="button" class="btn" id="ecancel">取消</button><button type="button" class="btn del" id="edel">删除</button></div>
+<div id="toast"><span id="tmsg"></span><button id="tundo">Undo</button><button id="tedit">Edit</button></div>
+<div id="sheet"><form id="ef" novalidate>
+<h3 id="etitle">Edit</h3>
+<label id="evl">Weight (kg)<input id="ev" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="52.0"></label>
+<label>Item<select id="ek"></select></label>
+<div class="row2"><label>Date<input type="date" id="ed" required></label><label>Time<input type="time" id="et" required></label></div>
+<label>Note (optional)<input id="en" maxlength="80" placeholder="e.g. oatmeal + yogurt"></label>
+<div class="foot"><button type="submit" class="btn pri">Save</button><button type="button" class="btn" id="ecancel">Cancel</button><button type="button" class="btn del" id="edel">Delete</button></div>
 </form></div>
 <script>
 {
 const CATS=[
-{k:'wake',n:'醒来',e:'☀️',c:'#ffe48a'},{k:'breakfast',n:'早餐',e:'🍳',c:'#ffcda6'},{k:'lunch',n:'午餐',e:'🍱',c:'#ffb8a8'},
-{k:'dinner',n:'晚餐',e:'🍜',c:'#f8b3c9'},{k:'snack',n:'加餐',e:'🍪',c:'#f3dfb0'},{k:'water',n:'喝水',e:'💧',c:'#a9d8f2'},{k:'supp',n:'サプリ',e:'🍋',c:'#e9f0a2'},
-{k:'poop',n:'便便',e:'💩',c:'#e2c3a3'},{k:'exercise',n:'运动',e:'🏃‍♀️',c:'#a6e5cc'},{k:'chores',n:'家务',e:'🧹',c:'#e3b9e8'},
-{k:'study',n:'学习',e:'📚',c:'#ffb5da'},{k:'bath',n:'洗漱',e:'🪥',c:'#9fe2df'},{k:'skincare',n:'护肤',e:'🧴',c:'#d3eaa9'},{k:'sleep',n:'睡觉',e:'😴',c:'#b6bff2'},
-{k:'meds',n:'吃药',e:'💊',c:'#cdb9f6'}];
+{k:'wake',n:'Wake up',e:'☀️',c:'#ffe48a'},{k:'weight',n:'Weight',e:'⚖️',c:'#f1dcff'},{k:'breakfast',n:'Breakfast',e:'🍳',c:'#ffcda6'},{k:'lunch',n:'Lunch',e:'🍱',c:'#ffb8a8'},
+{k:'dinner',n:'Dinner',e:'🍜',c:'#f8b3c9'},{k:'snack',n:'Snack',e:'🍪',c:'#f3dfb0'},{k:'water',n:'Water',e:'💧',c:'#a9d8f2'},{k:'supp',n:'Supps',e:'🍋',c:'#e9f0a2'},
+{k:'poop',n:'Poop',e:'💩',c:'#e2c3a3'},{k:'exercise',n:'Workout',e:'🏃‍♀️',c:'#a6e5cc'},{k:'chores',n:'Chores',e:'🧹',c:'#e3b9e8'},{k:'study',n:'Study',e:'📚',c:'#ffb5da'},
+{k:'bath',n:'Wash up',e:'🪥',c:'#9fe2df'},{k:'skincare',n:'Skincare',e:'🧴',c:'#d3eaa9'},{k:'sleep',n:'Sleep',e:'😴',c:'#b6bff2'},{k:'meds',n:'Meds',e:'💊',c:'#cdb9f6'}];
 const byK=Object.fromEntries(CATS.map(c=>[c.k,c]));
+/* names used by older exports (Chinese / Japanese) so old CSV backups still import */
+const ALIAS={'醒来':'wake','体重':'weight','早餐':'breakfast','午餐':'lunch','晚餐':'dinner','加餐':'snack','喝水':'water','サプリ':'supp','便便':'poop','运动':'exercise','家务':'chores','学习':'study','洗澡':'bath','洗漱':'bath','护肤':'skincare','睡觉':'sleep','吃药':'meds'};
+CATS.forEach(c=>{ALIAS[c.n]=c.k;ALIAS[c.k]=c.k});
 const LS='tapline.v1',$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -135,24 +142,27 @@ const dk=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const mk=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
 const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 const fmtMin=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
-const WD=['日','一','二','三','四','五','六'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MOF=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const sod=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const kg=v=>(Math.round(v*10)/10).toFixed(1);
 
 let months={};try{months=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){}
 let view='today',day=sod(new Date()),anchor=new Date(),hidden=new Set();
 try{if(localStorage.getItem(LS+'.big')==='1')document.body.classList.add('big')}catch(e){}
-
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify(months))}catch(e){setSync('保存失败：手机存储可能满了','warn')}}
 function setSync(t,c){$('#sync').className=c||'';$('#sync span').textContent=t}
-function persist(m){lsSave()}
-function addEntry(k,t,note,id){const e={id:id||t.toString(36)+Math.random().toString(36).slice(2,6),k,t,note:note||''};
-  const m=mk(new Date(t));(months[m]=months[m]||[]).push(e);persist(m);return e}
-function removeEntry(e){const m=mk(new Date(e.t));months[m]=(months[m]||[]).filter(x=>x.id!==e.id);persist(m)}
+function save(){try{localStorage.setItem(LS,JSON.stringify(months))}catch(e){setSync('Could not save — phone storage may be full','warn')}}
+const newId=t=>t.toString(36)+Math.random().toString(36).slice(2,6);
+function addEntry(o){const e={id:o.id||newId(o.t),k:o.k,t:o.t,note:o.note||''};if(typeof o.v==='number')e.v=o.v;
+  const m=mk(new Date(e.t));(months[m]=months[m]||[]).push(e);save();return e}
+function removeEntry(e){const m=mk(new Date(e.t));months[m]=(months[m]||[]).filter(x=>x.id!==e.id);save()}
+function replaceEntry(old,e){const m0=mk(new Date(old.t)),m1=mk(new Date(e.t));
+  if(m0===m1)months[m0]=(months[m0]||[]).map(x=>x.id===old.id?e:x);else{months[m0]=(months[m0]||[]).filter(x=>x.id!==old.id);(months[m1]=months[m1]||[]).push(e)}save()}
 function findEntry(id){for(const m in months){const x=(months[m]||[]).find(x=>x.id===id);if(x)return x}}
 function between(s,e){const out=[];let d=new Date(s.getFullYear(),s.getMonth(),1);
-  while(d<e){(months[mk(d)]||[]).forEach(x=>{if(x.t>=+s&&x.t<+e)out.push(x)});d=new Date(d.getFullYear(),d.getMonth()+1,1)}
+  while(d<e){(months[mk(d)]||[]).forEach(x=>{if(x.t>=+s&&x.t<+e&&byK[x.k])out.push(x)});d=new Date(d.getFullYear(),d.getMonth()+1,1)}
   return out.sort((a,b)=>a.t-b.t)}
+function lastWeight(){let best=null;for(const m in months)(months[m]||[]).forEach(x=>{if(x.k==='weight'&&typeof x.v==='number'&&(!best||x.t>best.t))best=x});return best}
 function range(v,a){let s,e;
   if(v==='week'){s=sod(a);s=addDays(s,-((s.getDay()+6)%7));e=addDays(s,7)}
   else if(v==='month'){s=new Date(a.getFullYear(),a.getMonth(),1);e=new Date(a.getFullYear(),a.getMonth()+1,1)}
@@ -160,65 +170,88 @@ function range(v,a){let s,e;
 function shift(v,a,n){const x=new Date(a);if(v==='week')x.setDate(x.getDate()+7*n);else if(v==='month'){x.setDate(1);x.setMonth(x.getMonth()+n)}else x.setFullYear(x.getFullYear()+n);return x}
 function minsOf(t,k){const d=new Date(t);let m=d.getHours()*60+d.getMinutes();if(k==='sleep'&&m<720)m+=1440;return m}
 function avgTime(list,k){const xs=list.filter(x=>x.k===k);if(!xs.length)return null;return xs.reduce((a,x)=>a+minsOf(x.t,k),0)/xs.length}
+const wts=list=>list.filter(x=>x.k==='weight'&&typeof x.v==='number');
+const avgW=list=>{const w=wts(list);return w.length?w.reduce((a,x)=>a+x.v,0)/w.length:null};
 
 /* ---------- Today ---------- */
 function renderToday(){
   const today=sod(new Date()),isToday=+day===+today,list=between(day,addDays(day,1));
-  const label=isToday?'今天':`${day.getMonth()+1}月${day.getDate()}日`;
-  let h=`<div class="bar"><button class="arrow" data-d="-1" aria-label="前一天">‹</button><b>${label} · 周${WD[day.getDay()]}</b><button class="arrow" data-d="1" aria-label="后一天" ${isToday?'disabled':''}>›</button></div>`;
-  if(!isToday)h+=`<p class="empty" style="padding:0 0 10px">在补录 ${label}：点按钮后可以改时间</p>`;
-  h+='<div class="grid" id="grid">'+CATS.map(c=>{const xs=list.filter(x=>x.k===c.k),last=xs[xs.length-1];
-    return `<button class="tap" data-k="${c.k}" style="--c:${c.c}"><span class="em">${c.e}</span><b>${c.n}</b><small>${xs.length?(xs.length>1?'×'+xs.length+' · ':'')+hm(last.t):'—'}</small></button>`}).join('')+'</div>';
-  h+=`<section class="card"><h2>${isToday?'今天':'这天'}的时间轴</h2>`;
-  h+=list.length?'<ul class="tl">'+list.map(x=>{const c=byK[x.k];return `<li data-id="${esc(x.id)}"><time>${hm(x.t)}</time><span class="dot" style="background:${c.c}"></span><span>${c.e} ${c.n}${x.note?`<span class="nt">${esc(x.note)}</span>`:''}</span></li>`}).join('')+'</ul>'
-    :'<p class="empty">点上面的按钮，这一天的时间轴就开始啦</p>';
+  const label=isToday?'Today':+day===+addDays(today,-1)?'Yesterday':`${MO[day.getMonth()]} ${day.getDate()}`;
+  let h=`<div class="bar"><button class="arrow" data-d="-1" aria-label="Previous day">‹</button><b>${label} · ${WD[day.getDay()]}</b><button class="arrow" data-d="1" aria-label="Next day" ${isToday?'disabled':''}>›</button></div>`;
+  if(!isToday)h+=`<p class="hint">Catching up on ${label} — tap a button, then pick the time</p>`;
+  h+='<div class="grid">'+CATS.map(c=>{const xs=list.filter(x=>x.k===c.k),last=xs[xs.length-1];
+    const meta=!xs.length?'—':c.k==='weight'&&typeof last.v==='number'?kg(last.v)+' kg':(xs.length>1?'×'+xs.length+' · ':'')+hm(last.t);
+    return `<button class="tap" data-k="${c.k}" style="--c:${c.c}"><span class="em">${c.e}</span><b>${c.n}</b><small>${meta}</small></button>`}).join('')+'</div>';
+  h+=`<section class="card"><h2>${isToday?"Today's timeline":'Timeline'}</h2>`;
+  h+=list.length?'<ul class="tl">'+list.map(x=>{const c=byK[x.k];
+      return `<li data-id="${esc(x.id)}"><time style="--c:${c.c}">${hm(x.t)}</time><span><span class="nm">${c.e} ${c.n}${c.k==='weight'&&typeof x.v==='number'?' · '+kg(x.v)+' kg':''}</span>${x.note?`<span class="nt">${esc(x.note)}</span>`:''}</span></li>`}).join('')+'</ul>'
+    :'<p class="empty">Nothing yet — tap a button to start the day ✿</p>';
   h+='</section>';
-  $('#main').innerHTML=h;
+  $('#main').innerHTML=h;drawFig=null;
 }
 
 /* ---------- Stats ---------- */
 let drawFig=null;
+function lineChart(svg,pts,labels){ /* pts: [{i,v}] on x slots 0..labels.length-1 */
+  const W=svg.clientWidth,H=svg.clientHeight,L=34,R=12,T=18,B=24,n=labels.length,cw=(W-L-R)/n,ph=H-T-B;
+  const vs=pts.map(p=>p.v),lo=Math.floor(Math.min(...vs)-.6),hi=Math.ceil(Math.max(...vs)+.6),Y=v=>T+ph*(hi-v)/(hi-lo||1),X=i=>L+cw*(i+.5);
+  let o='<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb5d6" stop-opacity=".55"/><stop offset="1" stop-color="#ffb5d6" stop-opacity="0"/></linearGradient></defs>';
+  const steps=hi-lo>6?2:1;for(let v=lo;v<=hi;v+=steps)o+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  const step=n<=12?1:(W<520?7:3);labels.forEach((l,i)=>{if(i%step===0||i===n-1)o+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${l}</text>`});
+  if(pts.length>1){const d=pts.map((p,j)=>(j?'L':'M')+X(p.i)+' '+Y(p.v)).join(' ');
+    o+=`<path d="${d} L${X(pts[pts.length-1].i)} ${T+ph} L${X(pts[0].i)} ${T+ph} Z" fill="url(#wg)"/><path d="${d}" fill="none" stroke="#ff9cc9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`}
+  pts.forEach(p=>{o+=`<circle cx="${X(p.i)}" cy="${Y(p.v)}" r="5" fill="#fff" stroke="#ff8cc0" stroke-width="2.5"><title>${kg(p.v)} kg</title></circle>`;
+    if(pts.length<=10)o+=`<text class="lab" x="${X(p.i)}" y="${Y(p.v)-9}" text-anchor="middle">${kg(p.v)}</text>`});
+  svg.innerHTML=o}
 function renderStats(){
   const v=view,[s,e]=range(v,anchor),list=between(s,e),[ps,pe]=range(v,shift(v,anchor,-1)),prev=between(ps,pe);
   const now=new Date(),cur=now>=s&&now<e,endD=cur?addDays(sod(now),1):e;
-  const nd=Math.max(1,Math.round((endD-s)/864e5)),pnd=Math.round((pe-ps)/864e5);
-  const last=addDays(e,-1);
-  const label=v==='week'?`${s.getMonth()+1}/${s.getDate()} – ${last.getMonth()+1}/${last.getDate()}`:v==='month'?`${s.getFullYear()}年${s.getMonth()+1}月`:`${s.getFullYear()}年`;
-  let h=`<div class="bar"><button class="arrow" data-p="-1" aria-label="上一期">‹</button><b>${label}</b><button class="arrow" data-p="1" aria-label="下一期" ${cur?'disabled':''}>›</button></div>`;
-  const pname={week:'上周',month:'上月',year:'去年'}[v];
-  const k1=(k,lab)=>{const a=avgTime(list,k),b=avgTime(prev,k);let d='';if(a!=null&&b!=null){const df=Math.round(a-b);d=df===0?`和${pname}一样`:`比${pname}${df>0?'晚':'早'} ${Math.abs(df)} 分`}
-    return `<div class="kpi"><small>${lab}</small><b>${a==null?'—':fmtMin(a)}</b><em>${d||'&nbsp;'}</em></div>`};
-  const wN=list.filter(x=>x.k==='water').length,wP=prev.filter(x=>x.k==='water').length;
-  const wa=wN/nd,wb=pnd?wP/pnd:0;
-  h+=`<div class="kpis">${k1('wake','平均醒来')}${k1('sleep','平均睡觉')}<div class="kpi"><small>日均喝水</small><b>${wa.toFixed(1)} 次</b><em>${wP?`${pname} ${wb.toFixed(1)} 次`:'&nbsp;'}</em></div></div>`;
-  h+='<section class="card"><h2>'+(v==='year'?'每月次数':'一天里的时间分布')+'</h2><div class="chips" id="legend">'+CATS.map(c=>`<button class="chip${hidden.has(c.k)?' off':''}" data-h="${c.k}"><span style="color:color-mix(in srgb,${c.c} 80%,#5a3a6a)">●</span> ${c.n}</button>`).join('')+'</div>';
+  const nd=Math.max(1,Math.round((endD-s)/864e5)),pnd=Math.round((pe-ps)/864e5),last=addDays(e,-1);
+  const label=v==='week'?`${MO[s.getMonth()]} ${s.getDate()} – ${MO[last.getMonth()]} ${last.getDate()}`:v==='month'?`${MOF[s.getMonth()]} ${s.getFullYear()}`:`${s.getFullYear()}`;
+  const pname={week:'last wk',month:'last mo',year:'last yr'}[v];
+  let h=`<div class="bar"><button class="arrow" data-p="-1" aria-label="Previous">‹</button><b>${label}</b><button class="arrow" data-p="1" aria-label="Next" ${cur?'disabled':''}>›</button></div>`;
+  const tk=(k,lab,c)=>{const a=avgTime(list,k),b=avgTime(prev,k);let d='';if(a!=null&&b!=null){const df=Math.round(a-b);d=df===0?`same as ${pname}`:`${Math.abs(df)} min ${df>0?'later':'earlier'}`}
+    return `<div class="kpi" style="--c:${c}"><small>${lab}</small><b>${a==null?'—':fmtMin(a)}</b><em>${d||'&nbsp;'}</em></div>`};
+  const wa=avgW(list),wb=avgW(prev);let wd='';if(wa!=null&&wb!=null){const df=wa-wb;wd=Math.abs(df)<.05?`same as ${pname}`:`${df>0?'▲':'▼'} ${kg(Math.abs(df))} vs ${pname}`}
+  h+=`<div class="kpis">${tk('wake','Avg wake up','#fff0b3')}${tk('sleep','Avg bedtime','#d7dcfb')}<div class="kpi" style="--c:#ffd9ec"><small>Avg weight</small><b>${wa==null?'—':kg(wa)+'<span style="font-size:.55em"> kg</span>'}</b><em>${wd||'&nbsp;'}</em></div></div>`;
+  /* weight trend */
+  const W=wts(list);
+  h+='<section class="card"><h2>Weight</h2>';
+  if(W.length){h+='<div class="fig sm"><svg id="wchart" role="img" aria-label="Weight trend"></svg></div>'}
+  else h+='<p class="empty">No weight logged here yet — tap ⚖️ Weight</p>';
+  h+='</section>';
+  h+='<section class="card"><h2>'+(v==='year'?'Month by month':'Your day, dot by dot')+'</h2><div class="chips">'+CATS.map(c=>`<button class="chip${hidden.has(c.k)?' off':''}" data-h="${c.k}" style="--c:${c.c}">${c.e} ${c.n}</button>`).join('')+'</div>';
+  const days=[];for(let d=new Date(s);d<e;d=addDays(d,1))days.push(new Date(d));
   if(v==='year'){
     const cnt={};list.forEach(x=>{const m=new Date(x.t).getMonth();(cnt[x.k]=cnt[x.k]||Array(12).fill(0))[m]++});
-    h+='<div class="scroll" style="margin-top:12px"><table class="heat"><thead><tr><th></th>'+Array.from({length:12},(_,i)=>`<th>${i+1}</th>`).join('')+'</tr></thead><tbody>'+
+    h+='<div class="scroll" style="margin-top:12px"><table class="heat"><thead><tr><th></th>'+MO.map(m=>`<th>${m[0]}</th>`).join('')+'</tr></thead><tbody>'+
       CATS.filter(c=>!hidden.has(c.k)).map(c=>{const r=cnt[c.k]||Array(12).fill(0),mx=Math.max(1,...r);
-      return `<tr><td style="text-align:left;white-space:nowrap">${c.e}</td>`+r.map(n=>`<td><span style="background:${n?`color-mix(in srgb,${c.c} ${Math.round(30+70*n/mx)}%,transparent)`:'transparent'};">${n||'·'}</span></td>`).join('')+'</tr>'}).join('')+'</tbody></table></div>';
-    drawFig=null;
-  }else{
-    h+='<div class="fig" style="margin-top:8px"><svg id="dots" role="img" aria-label="每天各项记录的时刻分布"></svg></div>';
-    const days=[];for(let d=new Date(s);d<e;d=addDays(d,1))days.push(new Date(d));
-    const idx=Object.fromEntries(days.map((d,i)=>[dk(d),i]));
-    drawFig=()=>{const svg=$('#dots');if(!svg)return;const W=svg.clientWidth,H=svg.clientHeight,L=30,R=6,T=8,B=22,n=days.length,cw=(W-L-R)/n,ph=H-T-B;
-      let o='';days.forEach((d,i)=>{if(d.getDay()===0||d.getDay()===6)o+=`<rect class="we" x="${L+cw*i}" y="${T}" width="${cw}" height="${ph}" rx="3"/>`});
-      for(let hh=0;hh<=24;hh+=3){const y=T+ph*hh/24;o+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-5}" y="${y+4}" text-anchor="end">${hh}</text>`}
-      const step=v==='week'?1:(W<520?7:3);
-      days.forEach((d,i)=>{if(v==='week'||i%step===0||i===n-1)o+=`<text x="${L+cw*(i+.5)}" y="${H-6}" text-anchor="middle">${v==='week'?'周'+WD[d.getDay()]:d.getDate()}</text>`});
-      const r=Math.max(2.6,Math.min(6,cw*.3));
-      list.forEach(x=>{if(hidden.has(x.k))return;const i=idx[dk(new Date(x.t))];if(i==null)return;const dt=new Date(x.t),m=dt.getHours()*60+dt.getMinutes();
-        o+=`<circle cx="${L+cw*(i+.5)}" cy="${T+ph*m/1440}" r="${r}" fill="${byK[x.k].c}" stroke="color-mix(in srgb,${byK[x.k].c} 55%,#5a3a6a)" stroke-width="1"><title>${byK[x.k].n} ${hm(x.t)}</title></circle>`});
-      svg.innerHTML=o};
-  }
+      return `<tr><td style="text-align:left">${c.e}</td>`+r.map(n=>`<td><span style="background:${n?`color-mix(in srgb,${c.c} ${Math.round(35+65*n/mx)}%,#fff)`:'transparent'}">${n||'·'}</span></td>`).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+  }else h+='<div class="fig" style="margin-top:8px"><svg id="dots" role="img" aria-label="When each thing happened, day by day"></svg></div>';
   h+='</section>';
-  h+=`<section class="card"><h2>汇总</h2><div class="scroll"><table><thead><tr><th>项目</th><th>次数</th><th>vs ${pname}</th><th>有记录</th><th>平均时刻</th></tr></thead><tbody>`+
-    CATS.map(c=>{const n=list.filter(x=>x.k===c.k).length,p=prev.filter(x=>x.k===c.k).length,dd=new Set(list.filter(x=>x.k===c.k).map(x=>dk(new Date(x.t)))).size,a=avgTime(list,c.k),df=n-p;
-      return `<tr><td>${c.e} ${c.n}</td><td>${n}</td><td class="${df>0?'up':df<0?'dn':''}">${df>0?'+'+df:df}</td><td>${dd}/${nd} 天</td><td>${a==null?'—':fmtMin(a)}</td></tr>`}).join('')+
-    `</tbody></table></div><div class="foot"><button class="btn" id="csv">复制全部数据 (CSV)</button><button class="btn" id="imp">导入 CSV</button></div><div id="csvbox"></div><p class="empty" style="text-align:left;padding:8px 0 0;font-size:13px">记录只存在这台手机里。删掉主屏幕图标会连记录一起删除，记得偶尔复制备份。</p></section>`;
+  h+=`<section class="card"><h2>Summary</h2><div class="scroll"><table><thead><tr><th>Item</th><th>Count</th><th>+/−</th><th>Days</th><th>Avg</th></tr></thead><tbody>`+
+    CATS.map(c=>{const xs=list.filter(x=>x.k===c.k),n=xs.length,p=prev.filter(x=>x.k===c.k).length,dd=new Set(xs.map(x=>dk(new Date(x.t)))).size,a=avgTime(list,c.k),df=n-p;
+      return `<tr><td>${c.e} ${c.n}</td><td>${n}</td><td class="${df>0?'up':df<0?'dn':''}">${df>0?'+'+df:df}</td><td>${dd}/${nd}</td><td>${a==null?'—':fmtMin(a)}</td></tr>`}).join('')+
+    `</tbody></table></div><div class="foot"><button class="btn" id="csv">Copy all data (CSV)</button><button class="btn" id="imp">Import CSV</button></div><div id="csvbox"></div><p class="note">Your records live only on this phone. Deleting the home-screen icon deletes them too — copy a backup now and then.</p></section>`;
   $('#main').innerHTML=h;
-  if(drawFig)drawFig();
+  const idx=Object.fromEntries(days.map((d,i)=>[dk(d),i]));
+  drawFig=()=>{
+    const ws=$('#wchart');
+    if(ws){if(v==='year'){const by=Array.from({length:12},()=>[]);W.forEach(x=>by[new Date(x.t).getMonth()].push(x.v));
+        lineChart(ws,by.map((a,i)=>a.length?{i,v:a.reduce((p,q)=>p+q,0)/a.length}:null).filter(Boolean),MO.map(m=>m[0]))}
+      else{const by={};W.forEach(x=>{const i=idx[dk(new Date(x.t))];(by[i]=by[i]||[]).push(x.v)});
+        lineChart(ws,Object.keys(by).map(Number).sort((a,b)=>a-b).map(i=>({i,v:by[i].reduce((p,q)=>p+q,0)/by[i].length})),days.map(d=>v==='week'?WD[d.getDay()]:String(d.getDate())))}}
+    const svg=$('#dots');if(!svg)return;
+    const Wd=svg.clientWidth,H=svg.clientHeight,L=30,R=6,T=8,B=22,n=days.length,cw=(Wd-L-R)/n,ph=H-T-B;
+    let o='';days.forEach((d,i)=>{if(d.getDay()===0||d.getDay()===6)o+=`<rect class="we" x="${L+cw*i}" y="${T}" width="${cw}" height="${ph}" rx="4"/>`});
+    for(let hh=0;hh<=24;hh+=3){const y=T+ph*hh/24;o+=`<line class="gl" x1="${L}" x2="${Wd-R}" y1="${y}" y2="${y}"/><text x="${L-5}" y="${y+4}" text-anchor="end">${hh}</text>`}
+    const step=v==='week'?1:(Wd<520?7:3);
+    days.forEach((d,i)=>{if(v==='week'||i%step===0||i===n-1)o+=`<text x="${L+cw*(i+.5)}" y="${H-6}" text-anchor="middle">${v==='week'?WD[d.getDay()]:d.getDate()}</text>`});
+    const r=Math.max(2.8,Math.min(6.5,cw*.3));
+    list.forEach(x=>{if(hidden.has(x.k))return;const i=idx[dk(new Date(x.t))];if(i==null)return;const dt=new Date(x.t),m=dt.getHours()*60+dt.getMinutes(),c=byK[x.k].c;
+      o+=`<circle cx="${L+cw*(i+.5)}" cy="${T+ph*m/1440}" r="${r}" fill="${c}" stroke="color-mix(in srgb,${c} 55%,#5a3a6a)" stroke-width="1"><title>${byK[x.k].n} ${hm(x.t)}</title></circle>`});
+    svg.innerHTML=o};
+  drawFig();
 }
 function render(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));view==='today'?renderToday():renderStats()}
 const ro=new ResizeObserver(()=>{if(drawFig&&view!=='today')drawFig()});ro.observe($('#main'));
@@ -227,54 +260,68 @@ const ro=new ResizeObserver(()=>{if(drawFig&&view!=='today')drawFig()});ro.obser
 let lastAdded=null,tTimer=0;
 function toast(msg,e){lastAdded=e;$('#tmsg').textContent=msg;$('#toast').classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>$('#toast').classList.remove('show'),4500)}
 $('#tundo').onclick=()=>{if(lastAdded){removeEntry(lastAdded);lastAdded=null;render()}$('#toast').classList.remove('show')};
-$('#tedit').onclick=()=>{if(lastAdded)openEdit(lastAdded.id,'记录好了，改一下时间');$('#toast').classList.remove('show')};
+$('#tedit').onclick=()=>{if(lastAdded)openSheet({entry:findEntry(lastAdded.id)||lastAdded,title:'Edit'});$('#toast').classList.remove('show')};
 $('#ek').innerHTML=CATS.map(c=>`<option value="${c.k}">${c.e} ${c.n}</option>`).join('');
-let editing=null;
-function openEdit(id,title){const x=findEntry(id);if(!x)return;editing=x;const d=new Date(x.t);
-  $('#etitle').textContent=title||'编辑记录';$('#ek').value=x.k;$('#ed').value=dk(d);$('#et').value=hm(x.t);$('#en').value=x.note||'';
-  $('#sheet').classList.add('show');setTimeout(()=>$('#et').focus(),50)}
-const closeEdit=()=>{$('#sheet').classList.remove('show');editing=null};
-$('#ecancel').onclick=closeEdit;
-$('#sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet')closeEdit()});
-$('#edel').onclick=()=>{if(editing){removeEntry(editing);closeEdit();render()}};
-$('#ef').addEventListener('submit',ev=>{ev.preventDefault();if(!editing)return;
+let sheet=null; /* {entry} when editing, {k,t} when adding */
+function syncWeightField(){$('#evl').style.display=$('#ek').value==='weight'?'':'none'}
+$('#ek').addEventListener('change',syncWeightField);
+function openSheet(o){sheet=o;const x=o.entry||{k:o.k,t:o.t,note:''};const d=new Date(x.t);
+  $('#etitle').textContent=o.title;$('#ek').value=x.k;$('#ed').value=dk(d);$('#et').value=hm(x.t);$('#en').value=x.note||'';
+  const lw=lastWeight();$('#ev').value=typeof x.v==='number'?kg(x.v):(x.k==='weight'&&lw?kg(lw.v):'');
+  $('#edel').style.display=o.entry?'':'none';syncWeightField();
+  $('#sheet').classList.add('show');setTimeout(()=>{try{(x.k==='weight'?$('#ev'):$('#et')).focus()}catch(e){}},60)}
+const closeSheet=()=>{$('#sheet').classList.remove('show');sheet=null};
+$('#ecancel').onclick=closeSheet;
+$('#sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet')closeSheet()});
+$('#edel').onclick=()=>{if(sheet&&sheet.entry){removeEntry(sheet.entry);closeSheet();render()}};
+$('#ef').addEventListener('submit',ev=>{ev.preventDefault();if(!sheet)return;
   const[y,mo,dd]=$('#ed').value.split('-').map(Number),[hh,mi]=$('#et').value.split(':').map(Number);
   const t=+new Date(y,mo-1,dd,hh,mi);if(isNaN(t))return;
-  const old=editing,e={id:old.id,k:$('#ek').value,t,note:$('#en').value.trim().slice(0,80)},m0=mk(new Date(old.t)),m1=mk(new Date(t));
-  if(m0===m1){months[m0]=(months[m0]||[]).map(x=>x.id===old.id?e:x);persist(m0)}
-  else{months[m0]=(months[m0]||[]).filter(x=>x.id!==old.id);(months[m1]=months[m1]||[]).push(e);persist(m0);persist(m1)}
-  if(lastAdded&&lastAdded.id===e.id)lastAdded=e;closeEdit();render()});
+  const k=$('#ek').value,o={k,t,note:$('#en').value.trim().slice(0,80)};
+  if(k==='weight'){const v=parseFloat(String($('#ev').value).replace(',','.'));if(!(v>=20&&v<=300)){$('#ev').focus();$('#ev').style.borderColor='#f2679f';return}$('#ev').style.borderColor='';o.v=Math.round(v*10)/10}
+  if(sheet.entry){o.id=sheet.entry.id;if(typeof o.v!=='number')delete o.v;replaceEntry(sheet.entry,o);if(lastAdded&&lastAdded.id===o.id)lastAdded=o}
+  else{const e=addEntry(o);if(+sod(new Date(t))===+sod(new Date()))toast(`${byK[k].e} ${byK[k].n} ${k==='weight'?kg(o.v)+' kg':hm(t)} saved`,e)}
+  closeSheet();render()});
+
+/* ---------- CSV ---------- */
+function parseCSV(t){const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}return rows}
+const cell=v=>/[",\n\r]/.test(v)?`"${v.replace(/"/g,'""')}"`:v;
 
 /* ---------- events ---------- */
 document.querySelector('nav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
   if(view!==b.dataset.v){view=b.dataset.v;anchor=new Date();render()}});
 $('#main').addEventListener('click',async ev=>{
   const tap=ev.target.closest('.tap');
-  if(tap){const k=tap.dataset.k,c=byK[k],isToday=+day===+sod(new Date());
-    if(isToday){const e=addEntry(k,Date.now());render();toast(`${c.e} ${c.n} ${hm(e.t)} 已记录`,e)}
-    else{const n=new Date(),t=new Date(day);t.setHours(n.getHours(),n.getMinutes());const e=addEntry(k,+t);render();openEdit(e.id,`补录 ${c.n}：选个时间`)}
-    const nb=$(`.tap[data-k="${k}"]`);if(nb)nb.classList.add('pop');return}
-  const li=ev.target.closest('.tl li');if(li){openEdit(li.dataset.id);return}
+  if(tap){const k=tap.dataset.k,c=byK[k],isToday=+day===+sod(new Date()),n=new Date();
+    tap.classList.remove('pop');void tap.offsetWidth;tap.classList.add('pop');
+    if(k==='weight'){const t=new Date(day);t.setHours(n.getHours(),n.getMinutes(),0,0);openSheet({k,t:+t,title:'⚖️ Log weight'});return}
+    if(isToday){const e=addEntry({k,t:Date.now()});render();const nb=$(`.tap[data-k="${k}"]`);if(nb)nb.classList.add('pop');toast(`${c.e} ${c.n} at ${hm(e.t)}`,e)}
+    else{const t=new Date(day);t.setHours(n.getHours(),n.getMinutes(),0,0);openSheet({k,t:+t,title:`${c.e} Add ${c.n}`})}
+    return}
+  const li=ev.target.closest('.tl li');if(li){const x=findEntry(li.dataset.id);if(x)openSheet({entry:x,title:'Edit'});return}
   const a=ev.target.closest('[data-d]');if(a){day=sod(addDays(day,+a.dataset.d));if(day>new Date())day=sod(new Date());render();return}
   const p=ev.target.closest('[data-p]');if(p){anchor=shift(view,anchor,+p.dataset.p);render();return}
   const hb=ev.target.closest('[data-h]');if(hb){const k=hb.dataset.h;hidden.has(k)?hidden.delete(k):hidden.add(k);render();return}
-  if(ev.target.id==='imp'){$('#csvbox').innerHTML='<textarea id="impta" placeholder="把复制的 CSV 粘贴到这里"></textarea><div class="foot"><button class="btn pri" id="impgo">导入</button></div>';return}
-  if(ev.target.id==='impgo'){const name2k=Object.fromEntries(CATS.map(c=>[c.n,c.k]));let n=0;const seen=new Set(Object.values(months).flat().map(x=>x.k+'|'+x.t));const touched=new Set();
-    $('#impta').value.split(/\r?\n/).slice(1).forEach(line=>{const m=line.match(/^(\d{4})-(\d{2})-(\d{2}),(\d{2}):(\d{2}),([^,]*),?(.*)$/);if(!m)return;const k=name2k[m[6]]||(byK[m[6]]?m[6]:null);if(!k)return;
-      const t=+new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]);if(seen.has(k+'|'+t))return;seen.add(k+'|'+t);let note=m[7]||'';if(/^".*"$/.test(note))note=note.slice(1,-1).replace(/""/g,'"');
-      const mo=mk(new Date(t));(months[mo]=months[mo]||[]).push({id:t.toString(36)+Math.random().toString(36).slice(2,6),k,t,note:note.slice(0,80)});n++});
-    lsSave();render();setSync(`导入了 ${n} 条记录`,'ok');return}
-  if(ev.target.id==='csv'){const rows=[['date','time','item','note']];
-    Object.values(months).flat().sort((a,b)=>a.t-b.t).forEach(x=>{const d=new Date(x.t);rows.push([dk(d),hm(x.t),byK[x.k]?byK[x.k].n:x.k,(x.note||'').replace(/"/g,'""')])});
-    const txt=rows.map(r=>r.map(v=>/[",\n]/.test(v)?`"${v}"`:v).join(',')).join('\n');
-    try{await navigator.clipboard.writeText(txt);ev.target.textContent='已复制 ✓'}catch(e){const ta=document.createElement('textarea');ta.readOnly=true;ta.value=txt;$('#csvbox').replaceChildren(ta);ta.select()}}
+  if(ev.target.id==='imp'){$('#csvbox').innerHTML='<textarea id="impta" placeholder="Paste a CSV backup here"></textarea><div class="foot"><button class="btn pri" id="impgo">Import</button></div>';return}
+  if(ev.target.id==='impgo'){let n=0;const seen=new Set(Object.values(months).flat().map(x=>x.k+'|'+x.t));
+    parseCSV($('#impta').value).forEach(r=>{if(!r||r.length<3)return;const dm=/^(\d{4})-(\d{2})-(\d{2})$/.exec((r[0]||'').trim()),tm=/^(\d{1,2}):(\d{2})$/.exec((r[1]||'').trim()),k=ALIAS[(r[2]||'').trim()];
+      if(!dm||!tm||!k)return;const t=+new Date(+dm[1],dm[2]-1,+dm[3],+tm[1],+tm[2]);if(seen.has(k+'|'+t))return;seen.add(k+'|'+t);
+      const o={k,t,note:(r[3]||'').slice(0,80)};const v=parseFloat(r[4]);if(k==='weight'&&v>=20&&v<=300)o.v=v;addEntry(o);n++});
+    render();setSync(`Imported ${n} record${n===1?'':'s'}`,'');return}
+  if(ev.target.id==='csv'){const rows=[['date','time','item','note','value']];
+    Object.values(months).flat().filter(x=>byK[x.k]).sort((a,b)=>a.t-b.t).forEach(x=>{rows.push([dk(new Date(x.t)),hm(x.t),byK[x.k].n,x.note||'',typeof x.v==='number'?String(x.v):''])});
+    const txt=rows.map(r=>r.map(cell).join(',')).join('\n');
+    try{await navigator.clipboard.writeText(txt);ev.target.textContent='Copied ✓'}catch(e){const ta=document.createElement('textarea');ta.readOnly=true;ta.value=txt;$('#csvbox').replaceChildren(ta);ta.select()}}
 });
 $('#zoom').onclick=()=>{const on=document.body.classList.toggle('big');try{localStorage.setItem(LS+'.big',on?'1':'0')}catch(e){}if(drawFig)drawFig()};
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeEdit()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='today'){const t=sod(new Date());if(+day<+t&&+day===+addDays(t,-1))day=t;render()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='today'){const t=sod(new Date());if(+day===+addDays(t,-1))day=t;render()}});
 render();
-
-/* ---------- local only ---------- */
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
