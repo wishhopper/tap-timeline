@@ -33,8 +33,8 @@ h1{font:400 32px/1 "Cherry Bomb One","Fredoka",sans-serif;margin:0;flex:1;color:
 .mini{border:2px solid var(--line);background:#fff;color:var(--mute);border-radius:14px;height:36px;min-width:40px;padding:0 8px;font:700 14px "Fredoka";cursor:pointer;box-shadow:0 3px 0 var(--shadow)}
 #sync{font-size:13px;color:var(--mute);margin:2px 0 12px;display:flex;align-items:center;gap:6px}
 #sync i{width:8px;height:8px;border-radius:50%;background:#8fdcb6;display:inline-block}#sync.warn i{background:#ffc46b}
-nav{position:sticky;top:env(safe-area-inset-top);z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:6px;background:#ffffffe6;backdrop-filter:blur(10px);border:2px solid var(--line);border-radius:22px;margin-bottom:16px;box-shadow:0 4px 0 var(--shadow)}
-nav button{height:40px;border:0;border-radius:16px;background:none;color:var(--mute);font:600 15px "Fredoka";cursor:pointer}
+nav{position:sticky;top:env(safe-area-inset-top);z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px;background:#ffffffe6;backdrop-filter:blur(10px);border:2px solid var(--line);border-radius:22px;margin-bottom:16px;box-shadow:0 4px 0 var(--shadow)}
+nav button{height:40px;border:0;border-radius:16px;background:none;color:var(--mute);font:600 14px "Fredoka";cursor:pointer;padding:0}
 nav button[aria-selected=true]{color:var(--ink);background:var(--tc);box-shadow:inset 0 2px 0 #ffffffa0,0 3px 0 color-mix(in srgb,var(--tc) 70%,#a07aa8)}
 .bar{display:flex;align-items:center;gap:8px;margin:0 0 14px}
 .bar b{flex:1;text-align:center;font:400 21px "Cherry Bomb One","Fredoka";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -100,6 +100,20 @@ textarea{width:100%;height:120px;margin-top:10px;font:13px ui-monospace,monospac
 #sheet input,#sheet select{height:48px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:16px "Fredoka";padding:0 12px;width:100%}
 #ev{font-size:22px;font-weight:600;text-align:center}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ncard{margin:0 0 16px;padding:14px 16px;background:linear-gradient(135deg,#fff 0,#fff 60%,#fff3e0 100%)}
+.ncard small{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.adv{margin:4px 0 8px;font-size:17px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+.from{padding-bottom:12px;margin-bottom:12px;border-bottom:2px dotted var(--line)}
+.did{display:flex;gap:8px;flex-wrap:wrap}
+.pill{height:36px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);font:600 14px "Fredoka";cursor:pointer}
+.pill.on{background:#bdeed8;border-color:#8fd8b8}.pill.no{background:#ffd3c4;border-color:#f5b19c}
+.nrow{display:flex;gap:8px;margin-top:6px}
+.nrow input{flex:1;height:46px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:16px "Fredoka";padding:0 12px}
+.link{border:0;background:none;color:#ff7fb8;font:600 14px "Fredoka";cursor:pointer;padding:4px 0}
+.nl{list-style:none;margin:0;padding:0}
+.nl li{padding:12px 0;border-bottom:2px dotted var(--line)}.nl li:last-child{border:0}
+.nl .dt{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.nl .dt b{color:var(--ink);font-weight:600;white-space:nowrap}
 :focus-visible{outline:3px solid #c7a6ff;outline-offset:2px}
 @media(max-width:370px){.tap .em{width:38px;height:38px;font-size:21px}.tap b{font-size:12px}.kpi b{font-size:20px}}
 </style>
@@ -111,7 +125,7 @@ textarea{width:100%;height:120px;margin-top:10px;font:13px ui-monospace,monospac
 <h1>Tap Timeline</h1><button class="mini" id="zoom" title="Bigger text">A+</button></header>
 <p id="sync"><i></i><span>Saved on this phone</span></p>
 <nav role="tablist">
-<button data-v="today" style="--tc:#ffc9e2" aria-selected="true">Today</button><button data-v="week" style="--tc:#bdeed8">Week</button><button data-v="month" style="--tc:#dccbfb">Month</button><button data-v="year" style="--tc:#ffe9a3">Year</button>
+<button data-v="today" style="--tc:#ffc9e2" aria-selected="true">Today</button><button data-v="week" style="--tc:#bdeed8">Week</button><button data-v="month" style="--tc:#dccbfb">Month</button><button data-v="year" style="--tc:#ffe9a3">Year</button><button data-v="notes" style="--tc:#ffd3c4">Notes</button>
 </nav>
 <main id="main"></main>
 </div>
@@ -148,6 +162,11 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const kg=v=>(Math.round(v*10)/10).toFixed(1);
 
 let months={};try{months=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){}
+/* notes: {"YYYY-MM-DD": {text, done:true|false|null, up}} — the tip written ON that day, FOR the next day */
+let notes={};try{notes=JSON.parse(localStorage.getItem(LS+'.notes')||'{}')||{}}catch(e){}
+let noteEditing=false;
+function saveNotes(){try{localStorage.setItem(LS+'.notes',JSON.stringify(notes))}catch(e){setSync('Could not save — phone storage may be full','warn')}}
+const fromKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 let view='today',day=sod(new Date()),anchor=new Date(),hidden=new Set();
 try{if(localStorage.getItem(LS+'.big')==='1')document.body.classList.add('big')}catch(e){}
 function setSync(t,c){$('#sync').className=c||'';$('#sync span').textContent=t}
@@ -174,10 +193,29 @@ const wts=list=>list.filter(x=>x.k==='weight'&&typeof x.v==='number');
 const avgW=list=>{const w=wts(list);return w.length?w.reduce((a,x)=>a+x.v,0)/w.length:null};
 
 /* ---------- Today ---------- */
+function noteCard(isToday){
+  const k=dk(day),pk=dk(addDays(day,-1)),from=notes[pk],mine=notes[k];
+  let h='<section class="card ncard">';
+  if(from&&from.text)h+=`<div class="from"><small>💌 ${isToday?'Yesterday-you':'The day before'} said</small><p class="adv">${esc(from.text)}</p><div class="did"><button class="pill${from.done===true?' on':''}" data-done="${pk}|1">Did it ✓</button><button class="pill${from.done===false?' no':''}" data-done="${pk}|0">Not quite</button></div></div>`;
+  h+=`<small>✏️ A tip for ${isToday?'tomorrow-you':'the next day'}</small>`;
+  if(mine&&mine.text&&!noteEditing)h+=`<p class="adv">${esc(mine.text)}</p><button class="link" id="nedit">Edit</button>`;
+  else h+=`<div class="nrow"><input id="ntext" maxlength="140" enterkeyhint="done" placeholder="e.g. Drink water before coffee" value="${esc(mine?mine.text:'')}"><button class="btn pri" id="nsave">Save</button></div>`;
+  return h+'</section>'}
+function renderNotes(){
+  const ks=Object.keys(notes).filter(k=>notes[k]&&notes[k].text).sort().reverse();
+  const rev=ks.filter(k=>notes[k].done===true||notes[k].done===false),ok=rev.filter(k=>notes[k].done===true).length;
+  let h=`<div class="kpis"><div class="kpi" style="--c:#ffd3c4"><small>Notes written</small><b>${ks.length}</b><em>&nbsp;</em></div><div class="kpi" style="--c:#bdeed8"><small>Did it</small><b>${ok}<span style="font-size:.55em"> / ${rev.length}</span></b><em>checked so far</em></div><div class="kpi" style="--c:#fff0b3"><small>Follow-through</small><b>${rev.length?Math.round(ok/rev.length*100)+'%':'—'}</b><em>&nbsp;</em></div></div>`;
+  h+='<section class="card"><h2>Notes to tomorrow-me</h2>';
+  h+=ks.length?'<ul class="nl">'+ks.map(k=>{const n=notes[k],d=fromKey(k),t=addDays(d,1);
+    return `<li><div class="dt"><b>${WD[d.getDay()]}, ${MO[d.getMonth()]} ${d.getDate()}${d.getFullYear()!==new Date().getFullYear()?', '+d.getFullYear():''}</b><span>for ${WD[t.getDay()]} ${MO[t.getMonth()]} ${t.getDate()}</span></div><p class="adv">${esc(n.text)}</p>${t>new Date()?'<small style="color:var(--mute)">Coming up tomorrow ✿</small>':`<div class="did"><button class="pill${n.done===true?' on':''}" data-done="${k}|1">Did it ✓</button><button class="pill${n.done===false?' no':''}" data-done="${k}|0">Not quite</button></div>`}</li>`}).join('')+'</ul>'
+    :'<p class="empty">No notes yet — write one on the Today page ✿</p>';
+  h+=`<div class="foot"><button class="btn" id="ncopy">Copy all notes (CSV)</button></div><div id="ncopybox"></div></section>`;
+  $('#main').innerHTML=h;drawFig=null}
 function renderToday(){
   const today=sod(new Date()),isToday=+day===+today,list=between(day,addDays(day,1));
   const label=isToday?'Today':+day===+addDays(today,-1)?'Yesterday':`${MO[day.getMonth()]} ${day.getDate()}`;
   let h=`<div class="bar"><button class="arrow" data-d="-1" aria-label="Previous day">‹</button><b>${label} · ${WD[day.getDay()]}</b><button class="arrow" data-d="1" aria-label="Next day" ${isToday?'disabled':''}>›</button></div>`;
+  h+=noteCard(isToday);
   if(!isToday)h+=`<p class="hint">Catching up on ${label} — tap a button, then pick the time</p>`;
   h+='<div class="grid">'+CATS.map(c=>{const xs=list.filter(x=>x.k===c.k),last=xs[xs.length-1];
     const meta=!xs.length?'—':c.k==='weight'&&typeof last.v==='number'?kg(last.v)+' kg':(xs.length>1?'×'+xs.length+' · ':'')+hm(last.t);
@@ -253,7 +291,7 @@ function renderStats(){
     svg.innerHTML=o};
   drawFig();
 }
-function render(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));view==='today'?renderToday():renderStats()}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));view==='today'?renderToday():view==='notes'?renderNotes():renderStats()}
 const ro=new ResizeObserver(()=>{if(drawFig&&view!=='today')drawFig()});ro.observe($('#main'));
 
 /* ---------- toast & sheet ---------- */
@@ -304,9 +342,18 @@ $('#main').addEventListener('click',async ev=>{
     else{const t=new Date(day);t.setHours(n.getHours(),n.getMinutes(),0,0);openSheet({k,t:+t,title:`${c.e} Add ${c.n}`})}
     return}
   const li=ev.target.closest('.tl li');if(li){const x=findEntry(li.dataset.id);if(x)openSheet({entry:x,title:'Edit'});return}
-  const a=ev.target.closest('[data-d]');if(a){day=sod(addDays(day,+a.dataset.d));if(day>new Date())day=sod(new Date());render();return}
+  const a=ev.target.closest('[data-d]');if(a){noteEditing=false;day=sod(addDays(day,+a.dataset.d));if(day>new Date())day=sod(new Date());render();return}
   const p=ev.target.closest('[data-p]');if(p){anchor=shift(view,anchor,+p.dataset.p);render();return}
   const hb=ev.target.closest('[data-h]');if(hb){const k=hb.dataset.h;hidden.has(k)?hidden.delete(k):hidden.add(k);render();return}
+  const dn=ev.target.closest('[data-done]');if(dn){const[k,v]=dn.dataset.done.split('|'),val=v==='1';if(notes[k]){notes[k].done=notes[k].done===val?null:val;saveNotes();render()}return}
+  if(ev.target.id==='nedit'){noteEditing=true;render();try{const i=$('#ntext');i.focus();i.setSelectionRange(i.value.length,i.value.length)}catch(e){}return}
+  if(ev.target.id==='nsave'){const k=dk(day),txt=$('#ntext').value.trim().slice(0,140);
+    if(txt)notes[k]={text:txt,done:notes[k]?notes[k].done??null:null,up:Date.now()};else delete notes[k];
+    saveNotes();noteEditing=false;render();return}
+  if(ev.target.id==='ncopy'){const rows=[['date','weekday','note','done']];
+    Object.keys(notes).filter(k=>notes[k]&&notes[k].text).sort().forEach(k=>{const n=notes[k];rows.push([k,WD[fromKey(k).getDay()],n.text,n.done===true?'yes':n.done===false?'no':''])});
+    const txt=rows.map(r=>r.map(cell).join(',')).join('\n');
+    try{await navigator.clipboard.writeText(txt);ev.target.textContent='Copied ✓'}catch(e){const ta=document.createElement('textarea');ta.readOnly=true;ta.value=txt;$('#ncopybox').replaceChildren(ta);ta.select()}return}
   if(ev.target.id==='imp'){$('#csvbox').innerHTML='<textarea id="impta" placeholder="Paste a CSV backup here"></textarea><div class="foot"><button class="btn pri" id="impgo">Import</button></div>';return}
   if(ev.target.id==='impgo'){let n=0;const seen=new Set(Object.values(months).flat().map(x=>x.k+'|'+x.t));
     parseCSV($('#impta').value).forEach(r=>{if(!r||r.length<3)return;const dm=/^(\d{4})-(\d{2})-(\d{2})$/.exec((r[0]||'').trim()),tm=/^(\d{1,2}):(\d{2})$/.exec((r[1]||'').trim()),k=ALIAS[(r[2]||'').trim()];
@@ -319,7 +366,7 @@ $('#main').addEventListener('click',async ev=>{
     try{await navigator.clipboard.writeText(txt);ev.target.textContent='Copied ✓'}catch(e){const ta=document.createElement('textarea');ta.readOnly=true;ta.value=txt;$('#csvbox').replaceChildren(ta);ta.select()}}
 });
 $('#zoom').onclick=()=>{const on=document.body.classList.toggle('big');try{localStorage.setItem(LS+'.big',on?'1':'0')}catch(e){}if(drawFig)drawFig()};
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet();if(ev.key==='Enter'&&ev.target.id==='ntext'){ev.preventDefault();$('#nsave').click()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='today'){const t=sod(new Date());if(+day===+addDays(t,-1))day=t;render()}});
 render();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
