@@ -196,18 +196,17 @@ const avgW=list=>{const w=wts(list);return w.length?w.reduce((a,x)=>a+x.v,0)/w.l
 function noteCard(isToday){
   const k=dk(day),pk=dk(addDays(day,-1)),from=notes[pk],mine=notes[k];
   let h='<section class="card ncard">';
-  if(from&&from.text)h+=`<div class="from"><small>💌 ${isToday?'Yesterday-you':'The day before'} said</small><p class="adv">${esc(from.text)}</p><div class="did"><button class="pill${from.done===true?' on':''}" data-done="${pk}|1">Did it ✓</button><button class="pill${from.done===false?' no':''}" data-done="${pk}|0">Not quite</button></div></div>`;
+  if(from&&from.text)h+=`<div class="from"><small>💌 ${isToday?'Yesterday-you':'The day before'} said</small><p class="adv">${esc(from.text)}</p></div>`;
   h+=`<small>✏️ A tip for ${isToday?'tomorrow-you':'the next day'}</small>`;
   if(mine&&mine.text&&!noteEditing)h+=`<p class="adv">${esc(mine.text)}</p><button class="link" id="nedit">Edit</button>`;
   else h+=`<div class="nrow"><input id="ntext" maxlength="140" enterkeyhint="done" placeholder="e.g. Drink water before coffee" value="${esc(mine?mine.text:'')}"><button class="btn pri" id="nsave">Save</button></div>`;
   return h+'</section>'}
 function renderNotes(){
   const ks=Object.keys(notes).filter(k=>notes[k]&&notes[k].text).sort().reverse();
-  const rev=ks.filter(k=>notes[k].done===true||notes[k].done===false),ok=rev.filter(k=>notes[k].done===true).length;
-  let h=`<div class="kpis"><div class="kpi" style="--c:#ffd3c4"><small>Notes written</small><b>${ks.length}</b><em>&nbsp;</em></div><div class="kpi" style="--c:#bdeed8"><small>Did it</small><b>${ok}<span style="font-size:.55em"> / ${rev.length}</span></b><em>checked so far</em></div><div class="kpi" style="--c:#fff0b3"><small>Follow-through</small><b>${rev.length?Math.round(ok/rev.length*100)+'%':'—'}</b><em>&nbsp;</em></div></div>`;
-  h+='<section class="card"><h2>Notes to tomorrow-me</h2>';
+  let h='';
+  h+='<section class="card"><h2>Notes to tomorrow-me</h2>'+(ks.length?`<p class="note" style="margin:-4px 0 4px">${ks.length} note${ks.length===1?'':'s'} so far</p>`:'');
   h+=ks.length?'<ul class="nl">'+ks.map(k=>{const n=notes[k],d=fromKey(k),t=addDays(d,1);
-    return `<li><div class="dt"><b>${WD[d.getDay()]}, ${MO[d.getMonth()]} ${d.getDate()}${d.getFullYear()!==new Date().getFullYear()?', '+d.getFullYear():''}</b><span>for ${WD[t.getDay()]} ${MO[t.getMonth()]} ${t.getDate()}</span></div><p class="adv">${esc(n.text)}</p>${t>new Date()?'<small style="color:var(--mute)">Coming up tomorrow ✿</small>':`<div class="did"><button class="pill${n.done===true?' on':''}" data-done="${k}|1">Did it ✓</button><button class="pill${n.done===false?' no':''}" data-done="${k}|0">Not quite</button></div>`}</li>`}).join('')+'</ul>'
+    return `<li><div class="dt"><b>${WD[d.getDay()]}, ${MO[d.getMonth()]} ${d.getDate()}${d.getFullYear()!==new Date().getFullYear()?', '+d.getFullYear():''}</b><span>for ${WD[t.getDay()]} ${MO[t.getMonth()]} ${t.getDate()}</span></div><p class="adv">${esc(n.text)}</p>${t>new Date()?'<small style="color:var(--mute)">Coming up tomorrow ✿</small>':''}</li>`}).join('')+'</ul>'
     :'<p class="empty">No notes yet — write one on the Today page ✿</p>';
   h+=`<div class="foot"><button class="btn" id="ncopy">Copy all notes (CSV)</button></div><div id="ncopybox"></div></section>`;
   $('#main').innerHTML=h;drawFig=null}
@@ -345,13 +344,12 @@ $('#main').addEventListener('click',async ev=>{
   const a=ev.target.closest('[data-d]');if(a){noteEditing=false;day=sod(addDays(day,+a.dataset.d));if(day>new Date())day=sod(new Date());render();return}
   const p=ev.target.closest('[data-p]');if(p){anchor=shift(view,anchor,+p.dataset.p);render();return}
   const hb=ev.target.closest('[data-h]');if(hb){const k=hb.dataset.h;hidden.has(k)?hidden.delete(k):hidden.add(k);render();return}
-  const dn=ev.target.closest('[data-done]');if(dn){const[k,v]=dn.dataset.done.split('|'),val=v==='1';if(notes[k]){notes[k].done=notes[k].done===val?null:val;saveNotes();render()}return}
   if(ev.target.id==='nedit'){noteEditing=true;render();try{const i=$('#ntext');i.focus();i.setSelectionRange(i.value.length,i.value.length)}catch(e){}return}
   if(ev.target.id==='nsave'){const k=dk(day),txt=$('#ntext').value.trim().slice(0,140);
     if(txt)notes[k]={text:txt,done:notes[k]?notes[k].done??null:null,up:Date.now()};else delete notes[k];
     saveNotes();noteEditing=false;render();return}
-  if(ev.target.id==='ncopy'){const rows=[['date','weekday','note','done']];
-    Object.keys(notes).filter(k=>notes[k]&&notes[k].text).sort().forEach(k=>{const n=notes[k];rows.push([k,WD[fromKey(k).getDay()],n.text,n.done===true?'yes':n.done===false?'no':''])});
+  if(ev.target.id==='ncopy'){const rows=[['date','weekday','note']];
+    Object.keys(notes).filter(k=>notes[k]&&notes[k].text).sort().forEach(k=>{const n=notes[k];rows.push([k,WD[fromKey(k).getDay()],n.text])});
     const txt=rows.map(r=>r.map(cell).join(',')).join('\n');
     try{await navigator.clipboard.writeText(txt);ev.target.textContent='Copied ✓'}catch(e){const ta=document.createElement('textarea');ta.readOnly=true;ta.value=txt;$('#ncopybox').replaceChildren(ta);ta.select()}return}
   if(ev.target.id==='imp'){$('#csvbox').innerHTML='<textarea id="impta" placeholder="Paste a CSV backup here"></textarea><div class="foot"><button class="btn pri" id="impgo">Import</button></div>';return}
