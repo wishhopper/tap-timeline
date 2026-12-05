@@ -143,11 +143,11 @@ textarea{width:100%;height:120px;margin-top:10px;font:13px ui-monospace,monospac
 const CATS=[
 {k:'wake',n:'Wake up',e:'☀️',c:'#ffe48a'},{k:'weight',n:'Weight',e:'⚖️',c:'#f1dcff'},{k:'breakfast',n:'Breakfast',e:'🍳',c:'#ffcda6'},{k:'lunch',n:'Lunch',e:'🍱',c:'#ffb8a8'},
 {k:'dinner',n:'Dinner',e:'🍜',c:'#f8b3c9'},{k:'snack',n:'Snack',e:'🍪',c:'#f3dfb0'},{k:'water',n:'Water',e:'💧',c:'#a9d8f2'},{k:'supp',n:'Supps',e:'🍋',c:'#e9f0a2'},
-{k:'poop',n:'Poop',e:'💩',c:'#e2c3a3'},{k:'exercise',n:'Workout',e:'🏃‍♀️',c:'#a6e5cc'},{k:'out',n:'Out',e:'👟',c:'#ffd6cc'},{k:'chores',n:'Chores',e:'🧹',c:'#e3b9e8'},{k:'study',n:'Study',e:'📚',c:'#ffb5da'},
+{k:'poop',n:'Poop',e:'💩',c:'#e2c3a3'},{k:'exercise',n:'Workout',e:'🏃‍♀️',c:'#a6e5cc'},{k:'out',n:'Out',e:'👟',c:'#ffd6cc'},{k:'chores',n:'Chores',e:'🧹',c:'#e3b9e8'},{k:'study',n:'Study',e:'📚',c:'#ffb5da'},{k:'crafts',n:'Crafts',e:'🧶',c:'#d6f5ff'},
 {k:'bath',n:'Wash up',e:'🪥',c:'#9fe2df'},{k:'skincare',n:'Skincare',e:'🧴',c:'#d3eaa9'},{k:'sleepy',n:'Sleepy',e:'🥱',c:'#dde3ff'},{k:'sleep',n:'Sleep',e:'😴',c:'#b6bff2'},{k:'meds',n:'Meds',e:'💊',c:'#cdb9f6'}];
 const byK=Object.fromEntries(CATS.map(c=>[c.k,c]));
 /* names used by older exports (Chinese / Japanese) so old CSV backups still import */
-const ALIAS={'醒来':'wake','体重':'weight','早餐':'breakfast','午餐':'lunch','晚餐':'dinner','加餐':'snack','喝水':'water','サプリ':'supp','便便':'poop','运动':'exercise','外出':'out','家务':'chores','学习':'study','洗澡':'bath','洗漱':'bath','护肤':'skincare','睡觉':'sleep','困了':'sleepy','吃药':'meds'};
+const ALIAS={'醒来':'wake','体重':'weight','早餐':'breakfast','午餐':'lunch','晚餐':'dinner','加餐':'snack','喝水':'water','サプリ':'supp','便便':'poop','运动':'exercise','外出':'out','家务':'chores','学习':'study','手工':'crafts','洗澡':'bath','洗漱':'bath','护肤':'skincare','睡觉':'sleep','困了':'sleepy','吃药':'meds'};
 CATS.forEach(c=>{ALIAS[c.n]=c.k;ALIAS[c.k]=c.k});
 const LS='tapline.v1',$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
