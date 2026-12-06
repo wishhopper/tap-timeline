@@ -57,7 +57,8 @@ box-shadow:inset 0 2px 0 #ffffffc0,0 5px 0 color-mix(in srgb,var(--c) 70%,#9a7aa
 .card h2::before{content:"♡ ";color:#ffb8d8}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:0;background:var(--c,#fff0f7);border-radius:999px;padding:4px 11px;font:500 13px "Fredoka";white-space:nowrap;color:var(--ink);cursor:pointer;min-height:32px}
-.chip.off{opacity:.35;text-decoration:line-through}
+.chip.off{opacity:.35;text-decoration:line-through}.chip.on{box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px color-mix(in srgb,var(--c) 70%,#7a5a8a);font-weight:700}
+.chiphint{font-size:12.5px;color:var(--mute);margin:8px 0 0}
 .tl{list-style:none;margin:0;padding:0;position:relative}
 .tl::before{content:"";position:absolute;left:31px;top:14px;bottom:14px;border-left:2.5px dotted #ffc3df}
 .tl li{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:12px;padding:6px 4px;border-radius:16px;cursor:pointer}
@@ -167,7 +168,8 @@ let notes={};try{notes=JSON.parse(localStorage.getItem(LS+'.notes')||'{}')||{}}c
 let noteEditing=false;
 function saveNotes(){try{localStorage.setItem(LS+'.notes',JSON.stringify(notes))}catch(e){setSync('Could not save — phone storage may be full','warn')}}
 const fromKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
-let view='today',day=sod(new Date()),anchor=new Date(),hidden=new Set();
+let view='today',day=sod(new Date()),anchor=new Date(),active=new Set();
+const shown=k=>!active.size||active.has(k);
 try{if(localStorage.getItem(LS+'.big')==='1')document.body.classList.add('big')}catch(e){}
 function setSync(t,c){$('#sync').className=c||'';$('#sync span').textContent=t}
 function save(){try{localStorage.setItem(LS,JSON.stringify(months))}catch(e){setSync('Could not save — phone storage may be full','warn')}}
@@ -229,16 +231,17 @@ function renderToday(){
 
 /* ---------- Stats ---------- */
 let drawFig=null;
-function lineChart(svg,pts,labels){ /* pts: [{i,v}] on x slots 0..labels.length-1 */
-  const W=svg.clientWidth,H=svg.clientHeight,L=34,R=12,T=18,B=24,n=labels.length,cw=(W-L-R)/n,ph=H-T-B;
-  const vs=pts.map(p=>p.v),lo=Math.floor(Math.min(...vs)-.6),hi=Math.ceil(Math.max(...vs)+.6),Y=v=>T+ph*(hi-v)/(hi-lo||1),X=i=>L+cw*(i+.5);
+function lineChart(svg,pts,labels){ /* pts: [{x,v}] — x is a continuous slot position (0..labels.length), one point per logged weight */
+  const W=svg.clientWidth,H=svg.clientHeight,L=34,R=14,T=20,B=24,n=labels.length,cw=(W-L-R)/n,ph=H-T-B;
+  const vs=pts.map(p=>p.v),lo=Math.floor(Math.min(...vs)-.6),hi=Math.ceil(Math.max(...vs)+.6),Y=v=>T+ph*(hi-v)/(hi-lo||1),X=x=>L+cw*x;
   let o='<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb5d6" stop-opacity=".55"/><stop offset="1" stop-color="#ffb5d6" stop-opacity="0"/></linearGradient></defs>';
   const steps=hi-lo>6?2:1;for(let v=lo;v<=hi;v+=steps)o+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
-  const step=n<=12?1:(W<520?7:3);labels.forEach((l,i)=>{if(i%step===0||i===n-1)o+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${l}</text>`});
-  if(pts.length>1){const d=pts.map((p,j)=>(j?'L':'M')+X(p.i)+' '+Y(p.v)).join(' ');
-    o+=`<path d="${d} L${X(pts[pts.length-1].i)} ${T+ph} L${X(pts[0].i)} ${T+ph} Z" fill="url(#wg)"/><path d="${d}" fill="none" stroke="#ff9cc9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`}
-  pts.forEach(p=>{o+=`<circle cx="${X(p.i)}" cy="${Y(p.v)}" r="5" fill="#fff" stroke="#ff8cc0" stroke-width="2.5"><title>${kg(p.v)} kg</title></circle>`;
-    if(pts.length<=10)o+=`<text class="lab" x="${X(p.i)}" y="${Y(p.v)-9}" text-anchor="middle">${kg(p.v)}</text>`});
+  const step=n<=12?1:(W<520?7:3);labels.forEach((l,i)=>{if(i%step===0||i===n-1)o+=`<text x="${X(i+.5)}" y="${H-6}" text-anchor="middle">${l}</text>`});
+  if(pts.length>1){const d=pts.map((p,j)=>(j?'L':'M')+X(p.x)+' '+Y(p.v)).join(' ');
+    o+=`<path d="${d} L${X(pts[pts.length-1].x)} ${T+ph} L${X(pts[0].x)} ${T+ph} Z" fill="url(#wg)"/><path d="${d}" fill="none" stroke="#ff9cc9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`}
+  const many=pts.length>14,lastI=pts.length-1,iMin=vs.indexOf(Math.min(...vs)),iMax=vs.indexOf(Math.max(...vs));
+  pts.forEach((p,j)=>{o+=`<circle cx="${X(p.x)}" cy="${Y(p.v)}" r="${many?4:5}" fill="#fff" stroke="#ff8cc0" stroke-width="2.5"><title>${p.tip}</title></circle>`;
+    if(!many||j===lastI||j===iMin||j===iMax)o+=`<text class="lab" x="${X(p.x)}" y="${Y(p.v)-9}" text-anchor="middle">${kg(p.v)}</text>`});
   svg.innerHTML=o}
 function renderStats(){
   const v=view,[s,e]=range(v,anchor),list=between(s,e),[ps,pe]=range(v,shift(v,anchor,-1)),prev=between(ps,pe);
@@ -257,12 +260,12 @@ function renderStats(){
   if(W.length){h+='<div class="fig sm"><svg id="wchart" role="img" aria-label="Weight trend"></svg></div>'}
   else h+='<p class="empty">No weight logged here yet — tap ⚖️ Weight</p>';
   h+='</section>';
-  h+='<section class="card"><h2>'+(v==='year'?'Month by month':'Your day, dot by dot')+'</h2><div class="chips">'+CATS.map(c=>`<button class="chip${hidden.has(c.k)?' off':''}" data-h="${c.k}" style="--c:${c.c}">${c.e} ${c.n}</button>`).join('')+'</div>';
+  h+='<section class="card"><h2>'+(v==='year'?'Month by month':'Your day, dot by dot')+'</h2><div class="chips">'+CATS.map(c=>`<button class="chip${active.size?(active.has(c.k)?' on':' off'):''}" data-h="${c.k}" style="--c:${c.c}">${c.e} ${c.n}</button>`).join('')+'</div>'+`<p class="chiphint">${active.size?'Showing only the picked ones — tap again to unpick':'Tap items to show only those (pick as many as you like)'}</p>`;
   const days=[];for(let d=new Date(s);d<e;d=addDays(d,1))days.push(new Date(d));
   if(v==='year'){
     const cnt={};list.forEach(x=>{const m=new Date(x.t).getMonth();(cnt[x.k]=cnt[x.k]||Array(12).fill(0))[m]++});
     h+='<div class="scroll" style="margin-top:12px"><table class="heat"><thead><tr><th></th>'+MO.map(m=>`<th>${m[0]}</th>`).join('')+'</tr></thead><tbody>'+
-      CATS.filter(c=>!hidden.has(c.k)).map(c=>{const r=cnt[c.k]||Array(12).fill(0),mx=Math.max(1,...r);
+      CATS.filter(c=>shown(c.k)).map(c=>{const r=cnt[c.k]||Array(12).fill(0),mx=Math.max(1,...r);
       return `<tr><td style="text-align:left">${c.e}</td>`+r.map(n=>`<td><span style="background:${n?`color-mix(in srgb,${c.c} ${Math.round(35+65*n/mx)}%,#fff)`:'transparent'}">${n||'·'}</span></td>`).join('')+'</tr>'}).join('')+'</tbody></table></div>';
   }else h+='<div class="fig" style="margin-top:8px"><svg id="dots" role="img" aria-label="When each thing happened, day by day"></svg></div>';
   h+='</section>';
@@ -274,10 +277,11 @@ function renderStats(){
   const idx=Object.fromEntries(days.map((d,i)=>[dk(d),i]));
   drawFig=()=>{
     const ws=$('#wchart');
-    if(ws){if(v==='year'){const by=Array.from({length:12},()=>[]);W.forEach(x=>by[new Date(x.t).getMonth()].push(x.v));
-        lineChart(ws,by.map((a,i)=>a.length?{i,v:a.reduce((p,q)=>p+q,0)/a.length}:null).filter(Boolean),MO.map(m=>m[0]))}
-      else{const by={};W.forEach(x=>{const i=idx[dk(new Date(x.t))];(by[i]=by[i]||[]).push(x.v)});
-        lineChart(ws,Object.keys(by).map(Number).sort((a,b)=>a-b).map(i=>({i,v:by[i].reduce((p,q)=>p+q,0)/by[i].length})),days.map(d=>v==='week'?WD[d.getDay()]:String(d.getDate())))}}
+    if(ws){const dayFrac=t=>{const d=new Date(t);return (d.getHours()*60+d.getMinutes())/1440};
+      const pts=W.map(x=>{const d=new Date(x.t),tip=`${MO[d.getMonth()]} ${d.getDate()} ${hm(x.t)} · ${kg(x.v)} kg`;
+        if(v==='year'){const dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return{x:d.getMonth()+(d.getDate()-1+dayFrac(x.t))/dim,v:x.v,tip}}
+        const i=idx[dk(d)];return i==null?null:{x:i+dayFrac(x.t),v:x.v,tip}}).filter(Boolean);
+      lineChart(ws,pts,v==='year'?MO.map(m=>m[0]):days.map(d=>v==='week'?WD[d.getDay()]:String(d.getDate())))}
     const svg=$('#dots');if(!svg)return;
     const Wd=svg.clientWidth,H=svg.clientHeight,L=30,R=6,T=8,B=22,n=days.length,cw=(Wd-L-R)/n,ph=H-T-B;
     let o='';days.forEach((d,i)=>{if(d.getDay()===0||d.getDay()===6)o+=`<rect class="we" x="${L+cw*i}" y="${T}" width="${cw}" height="${ph}" rx="4"/>`});
@@ -285,7 +289,7 @@ function renderStats(){
     const step=v==='week'?1:(Wd<520?7:3);
     days.forEach((d,i)=>{if(v==='week'||i%step===0||i===n-1)o+=`<text x="${L+cw*(i+.5)}" y="${H-6}" text-anchor="middle">${v==='week'?WD[d.getDay()]:d.getDate()}</text>`});
     const r=Math.max(2.8,Math.min(6.5,cw*.3));
-    list.forEach(x=>{if(hidden.has(x.k))return;const i=idx[dk(new Date(x.t))];if(i==null)return;const dt=new Date(x.t),m=dt.getHours()*60+dt.getMinutes(),c=byK[x.k].c;
+    list.forEach(x=>{if(!shown(x.k))return;const i=idx[dk(new Date(x.t))];if(i==null)return;const dt=new Date(x.t),m=dt.getHours()*60+dt.getMinutes(),c=byK[x.k].c;
       o+=`<circle cx="${L+cw*(i+.5)}" cy="${T+ph*m/1440}" r="${r}" fill="${c}" stroke="color-mix(in srgb,${c} 55%,#5a3a6a)" stroke-width="1"><title>${byK[x.k].n} ${hm(x.t)}</title></circle>`});
     svg.innerHTML=o};
   drawFig();
@@ -343,7 +347,7 @@ $('#main').addEventListener('click',async ev=>{
   const li=ev.target.closest('.tl li');if(li){const x=findEntry(li.dataset.id);if(x)openSheet({entry:x,title:'Edit'});return}
   const a=ev.target.closest('[data-d]');if(a){noteEditing=false;day=sod(addDays(day,+a.dataset.d));if(day>new Date())day=sod(new Date());render();return}
   const p=ev.target.closest('[data-p]');if(p){anchor=shift(view,anchor,+p.dataset.p);render();return}
-  const hb=ev.target.closest('[data-h]');if(hb){const k=hb.dataset.h;hidden.has(k)?hidden.delete(k):hidden.add(k);render();return}
+  const hb=ev.target.closest('[data-h]');if(hb){const k=hb.dataset.h;active.has(k)?active.delete(k):active.add(k);render();return}
   if(ev.target.id==='nedit'){noteEditing=true;render();try{const i=$('#ntext');i.focus();i.setSelectionRange(i.value.length,i.value.length)}catch(e){}return}
   if(ev.target.id==='nsave'){const k=dk(day),txt=$('#ntext').value.trim().slice(0,140);
     if(txt)notes[k]={text:txt,done:notes[k]?notes[k].done??null:null,up:Date.now()};else delete notes[k];
