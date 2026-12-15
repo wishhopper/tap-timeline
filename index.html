@@ -50,8 +50,12 @@ box-shadow:inset 0 2px 0 #ffffffc0,0 5px 0 color-mix(in srgb,var(--c) 70%,#9a7aa
 .tap b{display:block;font:600 13px/1.15 "Fredoka";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tap small{display:block;font:500 11px "Fredoka";color:#8a6a90;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tap.pop{animation:pop .4s}
+.tap.live{box-shadow:inset 0 2px 0 #ffffffc0,0 5px 0 color-mix(in srgb,var(--c) 70%,#9a7aa6),0 0 0 3px #fff,0 0 0 5.5px #ff8cc0;animation:live 1.6s ease-in-out infinite}
+.tap.live small{color:#e0559a;font-weight:700}
+@keyframes live{50%{filter:brightness(1.07) saturate(1.15)}}
+.wk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 @keyframes pop{35%{transform:scale(1.1) rotate(-3deg)}70%{transform:scale(.97) rotate(2deg)}}
-@media(prefers-reduced-motion:reduce){.tap.pop{animation:none}}
+@media(prefers-reduced-motion:reduce){.tap.pop,.tap.live{animation:none}}
 .card{background:#fff;border:2px solid var(--line);border-radius:26px;padding:16px;margin-top:18px;box-shadow:0 6px 0 var(--shadow)}
 .card h2{font:400 20px "Cherry Bomb One","Fredoka";margin:0 0 10px;color:#ff7fb8}
 .card h2::before{content:"♡ ";color:#ffb8d8}
@@ -135,7 +139,8 @@ textarea{width:100%;height:120px;margin-top:10px;font:13px ui-monospace,monospac
 <h3 id="etitle">Edit</h3>
 <label id="evl">Weight (kg)<input id="ev" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="52.0"></label>
 <label>Item<select id="ek"></select></label>
-<div class="row2"><label>Date<input type="date" id="ed" required></label><label>Time<input type="time" id="et" required></label></div>
+<div class="row2"><label>Date<input type="date" id="ed" required></label><label><span id="etl">Time</span><input type="time" id="et" required></label></div>
+<label id="eul">Until (leave empty if still watching)<input type="time" id="eu"></label>
 <label>Note (optional)<input id="en" maxlength="80" placeholder="e.g. oatmeal + yogurt"></label>
 <div class="foot"><button type="submit" class="btn pri">Save</button><button type="button" class="btn" id="ecancel">Cancel</button><button type="button" class="btn del" id="edel">Delete</button></div>
 </form></div>
@@ -144,11 +149,11 @@ textarea{width:100%;height:120px;margin-top:10px;font:13px ui-monospace,monospac
 const CATS=[
 {k:'wake',n:'Wake up',e:'☀️',c:'#ffe48a'},{k:'weight',n:'Weight',e:'⚖️',c:'#f1dcff'},{k:'breakfast',n:'Breakfast',e:'🍳',c:'#ffcda6'},{k:'lunch',n:'Lunch',e:'🍱',c:'#ffb8a8'},
 {k:'dinner',n:'Dinner',e:'🍜',c:'#f8b3c9'},{k:'snack',n:'Snack',e:'🍪',c:'#f3dfb0'},{k:'water',n:'Water',e:'💧',c:'#a9d8f2'},{k:'supp',n:'Supps',e:'🍋',c:'#e9f0a2'},
-{k:'poop',n:'Poop',e:'💩',c:'#e2c3a3'},{k:'exercise',n:'Workout',e:'🏃‍♀️',c:'#a6e5cc'},{k:'out',n:'Out',e:'👟',c:'#ffd6cc'},{k:'chores',n:'Chores',e:'🧹',c:'#e3b9e8'},{k:'study',n:'Study',e:'📚',c:'#ffb5da'},{k:'crafts',n:'Crafts',e:'🧶',c:'#d6f5ff'},
+{k:'poop',n:'Poop',e:'💩',c:'#e2c3a3'},{k:'exercise',n:'Workout',e:'🏃‍♀️',c:'#a6e5cc'},{k:'out',n:'Out',e:'👟',c:'#ffd6cc'},{k:'chores',n:'Chores',e:'🧹',c:'#e3b9e8'},{k:'study',n:'Study',e:'📚',c:'#ffb5da'},{k:'crafts',n:'Crafts',e:'🧶',c:'#d6f5ff'},{k:'watch',n:'Watch',e:'📺',c:'#f7c6f2'},
 {k:'bath',n:'Wash up',e:'🪥',c:'#9fe2df'},{k:'skincare',n:'Skincare',e:'🧴',c:'#d3eaa9'},{k:'sleepy',n:'Sleepy',e:'🥱',c:'#dde3ff'},{k:'sleep',n:'Sleep',e:'😴',c:'#b6bff2'},{k:'meds',n:'Meds',e:'💊',c:'#cdb9f6'}];
 const byK=Object.fromEntries(CATS.map(c=>[c.k,c]));
 /* names used by older exports (Chinese / Japanese) so old CSV backups still import */
-const ALIAS={'醒来':'wake','体重':'weight','早餐':'breakfast','午餐':'lunch','晚餐':'dinner','加餐':'snack','喝水':'water','サプリ':'supp','便便':'poop','运动':'exercise','外出':'out','家务':'chores','学习':'study','手工':'crafts','洗澡':'bath','洗漱':'bath','护肤':'skincare','睡觉':'sleep','困了':'sleepy','吃药':'meds'};
+const ALIAS={'醒来':'wake','体重':'weight','早餐':'breakfast','午餐':'lunch','晚餐':'dinner','加餐':'snack','喝水':'water','サプリ':'supp','便便':'poop','运动':'exercise','外出':'out','家务':'chores','学习':'study','手工':'crafts','洗澡':'bath','洗漱':'bath','护肤':'skincare','睡觉':'sleep','困了':'sleepy','吃药':'meds','看视频':'watch','看剧':'watch','视频':'watch'};
 CATS.forEach(c=>{ALIAS[c.n]=c.k;ALIAS[c.k]=c.k});
 const LS='tapline.v1',$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -174,7 +179,7 @@ try{if(localStorage.getItem(LS+'.big')==='1')document.body.classList.add('big')}
 function setSync(t,c){$('#sync').className=c||'';$('#sync span').textContent=t}
 function save(){try{localStorage.setItem(LS,JSON.stringify(months))}catch(e){setSync('Could not save — phone storage may be full','warn')}}
 const newId=t=>t.toString(36)+Math.random().toString(36).slice(2,6);
-function addEntry(o){const e={id:o.id||newId(o.t),k:o.k,t:o.t,note:o.note||''};if(typeof o.v==='number')e.v=o.v;
+function addEntry(o){const e={id:o.id||newId(o.t),k:o.k,t:o.t,note:o.note||''};if(typeof o.v==='number')e.v=o.v;if(typeof o.end==='number')e.end=o.end;
   const m=mk(new Date(e.t));(months[m]=months[m]||[]).push(e);save();return e}
 function removeEntry(e){const m=mk(new Date(e.t));months[m]=(months[m]||[]).filter(x=>x.id!==e.id);save()}
 function replaceEntry(old,e){const m0=mk(new Date(old.t)),m1=mk(new Date(e.t));
@@ -193,6 +198,11 @@ function minsOf(t,k){const d=new Date(t);let m=d.getHours()*60+d.getMinutes();if
 function avgTime(list,k){const xs=list.filter(x=>x.k===k);if(!xs.length)return null;return xs.reduce((a,x)=>a+minsOf(x.t,k),0)/xs.length}
 const wts=list=>list.filter(x=>x.k==='weight'&&typeof x.v==='number');
 const avgW=list=>{const w=wts(list);return w.length?w.reduce((a,x)=>a+x.v,0)/w.length:null};
+/* Watch: one entry per session — t = start, end = stop time (no end = still watching) */
+const durTxt=m=>{if(m>0&&m<.5)return '<1m';m=Math.max(0,Math.round(m));const h=Math.floor(m/60),mm=m%60;return h?`${h}h${mm?' '+mm+'m':''}`:`${mm}m`};
+function liveWatch(){let best=null;const now=Date.now();for(const m in months)(months[m]||[]).forEach(x=>{if(x.k==='watch'&&typeof x.end!=='number'&&x.t<=now&&now-x.t<18*36e5&&(!best||x.t>best.t))best=x});return best}
+function watchMins(x){if(x.k!=='watch')return 0;if(typeof x.end==='number')return Math.max(0,(x.end-x.t)/6e4);const lv=liveWatch();return lv&&lv.id===x.id?Math.max(0,(Date.now()-x.t)/6e4):0}
+const watchTotal=list=>list.filter(x=>x.k==='watch').reduce((a,x)=>a+watchMins(x),0);
 
 /* ---------- Today ---------- */
 function noteCard(isToday){
@@ -219,11 +229,12 @@ function renderToday(){
   h+=noteCard(isToday);
   if(!isToday)h+=`<p class="hint">Catching up on ${label} — tap a button, then pick the time</p>`;
   h+='<div class="grid">'+CATS.map(c=>{const xs=list.filter(x=>x.k===c.k),last=xs[xs.length-1];
-    const meta=!xs.length?'—':c.k==='weight'&&typeof last.v==='number'?kg(last.v)+' kg':(xs.length>1?'×'+xs.length+' · ':'')+hm(last.t);
-    return `<button class="tap" data-k="${c.k}" style="--c:${c.c}"><span class="em">${c.e}</span><b>${c.n}</b><small>${meta}</small></button>`}).join('')+'</div>';
+    let meta=!xs.length?'—':c.k==='weight'&&typeof last.v==='number'?kg(last.v)+' kg':(xs.length>1?'×'+xs.length+' · ':'')+hm(last.t),live=false;
+    if(c.k==='watch'){const lv=isToday&&liveWatch();if(lv){live=true;meta='▶ since '+hm(lv.t)}else{const tot=watchTotal(xs);meta=tot>=1?durTxt(tot):xs.length?'0m':'—'}}
+    return `<button class="tap${live?' live':''}" data-k="${c.k}" style="--c:${c.c}"><span class="em">${c.e}</span><b>${c.n}</b><small>${meta}</small></button>`}).join('')+'</div>';
   h+=`<section class="card"><h2>${isToday?"Today's timeline":'Timeline'}</h2>`;
   h+=list.length?'<ul class="tl">'+list.map(x=>{const c=byK[x.k];
-      return `<li data-id="${esc(x.id)}"><time style="--c:${c.c}">${hm(x.t)}</time><span><span class="nm">${c.e} ${c.n}${c.k==='weight'&&typeof x.v==='number'?' · '+kg(x.v)+' kg':''}</span>${x.note?`<span class="nt">${esc(x.note)}</span>`:''}</span></li>`}).join('')+'</ul>'
+      return `<li data-id="${esc(x.id)}"><time style="--c:${c.c}">${hm(x.t)}</time><span><span class="nm">${c.e} ${c.n}${c.k==='weight'&&typeof x.v==='number'?' · '+kg(x.v)+' kg':''}${c.k==='watch'?(typeof x.end==='number'?` · until ${hm(x.end)} · ${durTxt(watchMins(x))}`:liveWatch()&&liveWatch().id===x.id?' · watching now':' · no end time yet'):''}</span>${x.note?`<span class="nt">${esc(x.note)}</span>`:''}</span></li>`}).join('')+'</ul>'
     :'<p class="empty">Nothing yet — tap a button to start the day ✿</p>';
   h+='</section>';
   $('#main').innerHTML=h;drawFig=null;
@@ -260,6 +271,13 @@ function renderStats(){
   if(W.length){h+='<div class="fig sm"><svg id="wchart" role="img" aria-label="Weight trend"></svg></div>'}
   else h+='<p class="empty">No weight logged here yet — tap ⚖️ Weight</p>';
   h+='</section>';
+  /* watch time */
+  {const wn=list.filter(x=>x.k==='watch').length,wt=watchTotal(list),wp=watchTotal(prev),pp=prev.filter(x=>x.k==='watch').length;
+   h+='<section class="card"><h2>📺 Watch time</h2>';
+   if(wn){let d='';if(pp){const df=Math.round(wt-wp);d=Math.abs(df)<1?`same as ${pname}`:`${df>0?'▲':'▼'} ${durTxt(Math.abs(df))} vs ${pname}`}
+     h+=`<div class="wk"><div class="kpi" style="--c:#fbd9f7"><small>Total</small><b>${durTxt(wt)}</b><em>${d||'&nbsp;'}</em></div><div class="kpi" style="--c:#fde6f9"><small>Per day</small><b>${durTxt(wt/nd)}</b><em>over ${nd} day${nd===1?'':'s'}</em></div><div class="kpi" style="--c:#fff0fb"><small>Sessions</small><b>${wn}</b><em>${wn?'avg '+durTxt(wt/wn):'&nbsp;'}</em></div></div>`}
+   else h+='<p class="empty">No watch time here yet — tap 📺 Watch to start, tap again to stop</p>';
+   h+='</section>'}
   h+='<section class="card"><h2>'+(v==='year'?'Month by month':'Your day, dot by dot')+'</h2><div class="chips">'+CATS.map(c=>`<button class="chip${active.size?(active.has(c.k)?' on':' off'):''}" data-h="${c.k}" style="--c:${c.c}">${c.e} ${c.n}</button>`).join('')+'</div>'+`<p class="chiphint">${active.size?'Showing only the picked ones — tap again to unpick':'Tap items to show only those (pick as many as you like)'}</p>`;
   const days=[];for(let d=new Date(s);d<e;d=addDays(d,1))days.push(new Date(d));
   if(v==='year'){
@@ -289,6 +307,8 @@ function renderStats(){
     const step=v==='week'?1:(Wd<520?7:3);
     days.forEach((d,i)=>{if(v==='week'||i%step===0||i===n-1)o+=`<text x="${L+cw*(i+.5)}" y="${H-6}" text-anchor="middle">${v==='week'?WD[d.getDay()]:d.getDate()}</text>`});
     const r=Math.max(2.8,Math.min(6.5,cw*.3));
+    if(shown('watch'))list.forEach(x=>{if(x.k!=='watch')return;const mins=watchMins(x);if(mins<1)return;const i=idx[dk(new Date(x.t))];if(i==null)return;const dt=new Date(x.t),m=dt.getHours()*60+dt.getMinutes(),m2=Math.min(1440,m+mins),c=byK.watch.c;
+      o+=`<rect x="${L+cw*(i+.5)-r*.8}" y="${T+ph*m/1440}" width="${r*1.6}" height="${Math.max(r*1.6,ph*(m2-m)/1440)}" rx="${r*.8}" fill="${c}" opacity=".75"><title>Watch ${hm(x.t)} · ${durTxt(mins)}</title></rect>`});
     list.forEach(x=>{if(!shown(x.k))return;const i=idx[dk(new Date(x.t))];if(i==null)return;const dt=new Date(x.t),m=dt.getHours()*60+dt.getMinutes(),c=byK[x.k].c;
       o+=`<circle cx="${L+cw*(i+.5)}" cy="${T+ph*m/1440}" r="${r}" fill="${c}" stroke="color-mix(in srgb,${c} 55%,#5a3a6a)" stroke-width="1"><title>${byK[x.k].n} ${hm(x.t)}</title></circle>`});
     svg.innerHTML=o};
@@ -298,16 +318,16 @@ function render(){document.querySelectorAll('nav button').forEach(b=>b.setAttrib
 const ro=new ResizeObserver(()=>{if(drawFig&&view!=='today')drawFig()});ro.observe($('#main'));
 
 /* ---------- toast & sheet ---------- */
-let lastAdded=null,tTimer=0;
-function toast(msg,e){lastAdded=e;$('#tmsg').textContent=msg;$('#toast').classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>$('#toast').classList.remove('show'),4500)}
-$('#tundo').onclick=()=>{if(lastAdded){removeEntry(lastAdded);lastAdded=null;render()}$('#toast').classList.remove('show')};
+let lastAdded=null,lastUndo=null,tTimer=0;
+function toast(msg,e,u){lastAdded=e;lastUndo=u||null;$('#tmsg').textContent=msg;$('#toast').classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>$('#toast').classList.remove('show'),4500)}
+$('#tundo').onclick=()=>{if(lastUndo){lastUndo();lastUndo=null;lastAdded=null;render()}else if(lastAdded){removeEntry(lastAdded);lastAdded=null;render()}$('#toast').classList.remove('show')};
 $('#tedit').onclick=()=>{if(lastAdded)openSheet({entry:findEntry(lastAdded.id)||lastAdded,title:'Edit'});$('#toast').classList.remove('show')};
 $('#ek').innerHTML=CATS.map(c=>`<option value="${c.k}">${c.e} ${c.n}</option>`).join('');
 let sheet=null; /* {entry} when editing, {k,t} when adding */
-function syncWeightField(){$('#evl').style.display=$('#ek').value==='weight'?'':'none'}
+function syncWeightField(){const k=$('#ek').value;$('#evl').style.display=k==='weight'?'':'none';$('#eul').style.display=k==='watch'?'':'none';$('#etl').textContent=k==='watch'?'From':'Time'}
 $('#ek').addEventListener('change',syncWeightField);
 function openSheet(o){sheet=o;const x=o.entry||{k:o.k,t:o.t,note:''};const d=new Date(x.t);
-  $('#etitle').textContent=o.title;$('#ek').value=x.k;$('#ed').value=dk(d);$('#et').value=hm(x.t);$('#en').value=x.note||'';
+  $('#etitle').textContent=o.title;$('#ek').value=x.k;$('#ed').value=dk(d);$('#et').value=hm(x.t);$('#en').value=x.note||'';$('#eu').value=typeof x.end==='number'?hm(x.end):'';
   const lw=lastWeight();$('#ev').value=typeof x.v==='number'?kg(x.v):(x.k==='weight'&&lw?kg(lw.v):'');
   $('#edel').style.display=o.entry?'':'none';syncWeightField();
   $('#sheet').classList.add('show');setTimeout(()=>{try{(x.k==='weight'?$('#ev'):$('#et')).focus()}catch(e){}},60)}
@@ -320,8 +340,9 @@ $('#ef').addEventListener('submit',ev=>{ev.preventDefault();if(!sheet)return;
   const t=+new Date(y,mo-1,dd,hh,mi);if(isNaN(t))return;
   const k=$('#ek').value,o={k,t,note:$('#en').value.trim().slice(0,80)};
   if(k==='weight'){const v=parseFloat(String($('#ev').value).replace(',','.'));if(!(v>=20&&v<=300)){$('#ev').focus();$('#ev').style.borderColor='#f2679f';return}$('#ev').style.borderColor='';o.v=Math.round(v*10)/10}
+  if(k==='watch'){const u=$('#eu').value;if(u){const[uh,um]=u.split(':').map(Number);let end=+new Date(y,mo-1,dd,uh,um);if(!isNaN(end)){if(end<=t)end+=864e5;o.end=end}}}
   if(sheet.entry){o.id=sheet.entry.id;if(typeof o.v!=='number')delete o.v;replaceEntry(sheet.entry,o);if(lastAdded&&lastAdded.id===o.id)lastAdded=o}
-  else{const e=addEntry(o);if(+sod(new Date(t))===+sod(new Date()))toast(`${byK[k].e} ${byK[k].n} ${k==='weight'?kg(o.v)+' kg':hm(t)} saved`,e)}
+  else{const e=addEntry(o);if(+sod(new Date(t))===+sod(new Date()))toast(`${byK[k].e} ${byK[k].n} ${k==='weight'?kg(o.v)+' kg':k==='watch'&&o.end?durTxt((o.end-t)/6e4):hm(t)} saved`,e)}
   closeSheet();render()});
 
 /* ---------- CSV ---------- */
@@ -341,6 +362,11 @@ $('#main').addEventListener('click',async ev=>{
   if(tap){const k=tap.dataset.k,c=byK[k],isToday=+day===+sod(new Date()),n=new Date();
     tap.classList.remove('pop');void tap.offsetWidth;tap.classList.add('pop');
     if(k==='weight'){const t=new Date(day);t.setHours(n.getHours(),n.getMinutes(),0,0);openSheet({k,t:+t,title:'⚖️ Log weight'});return}
+    if(k==='watch'&&isToday){const lv=liveWatch();
+      if(lv){lv.end=Math.max(lv.t,Date.now());save();render();const nb=$('.tap[data-k="watch"]');if(nb)nb.classList.add('pop');const id=lv.id;
+        toast(`📺 Watched ${durTxt((lv.end-lv.t)/6e4)} · ${hm(lv.t)}–${hm(lv.end)}`,lv,()=>{const x=findEntry(id);if(x){delete x.end;save()}})}
+      else{const e=addEntry({k,t:Date.now()});render();const nb=$('.tap[data-k="watch"]');if(nb)nb.classList.add('pop');toast(`📺 Watching from ${hm(e.t)} — tap again to stop`,e)}
+      return}
     if(isToday){const e=addEntry({k,t:Date.now()});render();const nb=$(`.tap[data-k="${k}"]`);if(nb)nb.classList.add('pop');toast(`${c.e} ${c.n} at ${hm(e.t)}`,e)}
     else{const t=new Date(day);t.setHours(n.getHours(),n.getMinutes(),0,0);openSheet({k,t:+t,title:`${c.e} Add ${c.n}`})}
     return}
@@ -360,10 +386,10 @@ $('#main').addEventListener('click',async ev=>{
   if(ev.target.id==='impgo'){let n=0;const seen=new Set(Object.values(months).flat().map(x=>x.k+'|'+x.t));
     parseCSV($('#impta').value).forEach(r=>{if(!r||r.length<3)return;const dm=/^(\d{4})-(\d{2})-(\d{2})$/.exec((r[0]||'').trim()),tm=/^(\d{1,2}):(\d{2})$/.exec((r[1]||'').trim()),k=ALIAS[(r[2]||'').trim()];
       if(!dm||!tm||!k)return;const t=+new Date(+dm[1],dm[2]-1,+dm[3],+tm[1],+tm[2]);if(seen.has(k+'|'+t))return;seen.add(k+'|'+t);
-      const o={k,t,note:(r[3]||'').slice(0,80)};const v=parseFloat(r[4]);if(k==='weight'&&v>=20&&v<=300)o.v=v;addEntry(o);n++});
+      const o={k,t,note:(r[3]||'').slice(0,80)};const v=parseFloat(r[4]);if(k==='weight'&&v>=20&&v<=300)o.v=v;if(k==='watch'&&v>0&&v<2880)o.end=t+Math.round(v*6e4);addEntry(o);n++});
     render();setSync(`Imported ${n} record${n===1?'':'s'}`,'');return}
   if(ev.target.id==='csv'){const rows=[['date','time','item','note','value']];
-    Object.values(months).flat().filter(x=>byK[x.k]).sort((a,b)=>a.t-b.t).forEach(x=>{rows.push([dk(new Date(x.t)),hm(x.t),byK[x.k].n,x.note||'',typeof x.v==='number'?String(x.v):''])});
+    Object.values(months).flat().filter(x=>byK[x.k]).sort((a,b)=>a.t-b.t).forEach(x=>{rows.push([dk(new Date(x.t)),hm(x.t),byK[x.k].n,x.note||'',typeof x.v==='number'?String(x.v):x.k==='watch'&&typeof x.end==='number'?String(Math.round((x.end-x.t)/6e4)):''])});
     const txt=rows.map(r=>r.map(cell).join(',')).join('\n');
     try{await navigator.clipboard.writeText(txt);ev.target.textContent='Copied ✓'}catch(e){const ta=document.createElement('textarea');ta.readOnly=true;ta.value=txt;$('#csvbox').replaceChildren(ta);ta.select()}}
 });
