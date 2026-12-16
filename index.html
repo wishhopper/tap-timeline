@@ -149,11 +149,11 @@ textarea{width:100%;height:120px;margin-top:10px;font:13px ui-monospace,monospac
 const CATS=[
 {k:'wake',n:'Wake up',e:'☀️',c:'#ffe48a'},{k:'weight',n:'Weight',e:'⚖️',c:'#f1dcff'},{k:'breakfast',n:'Breakfast',e:'🍳',c:'#ffcda6'},{k:'lunch',n:'Lunch',e:'🍱',c:'#ffb8a8'},
 {k:'dinner',n:'Dinner',e:'🍜',c:'#f8b3c9'},{k:'snack',n:'Snack',e:'🍪',c:'#f3dfb0'},{k:'water',n:'Water',e:'💧',c:'#a9d8f2'},{k:'supp',n:'Supps',e:'🍋',c:'#e9f0a2'},
-{k:'poop',n:'Poop',e:'💩',c:'#e2c3a3'},{k:'exercise',n:'Workout',e:'🏃‍♀️',c:'#a6e5cc'},{k:'out',n:'Out',e:'👟',c:'#ffd6cc'},{k:'chores',n:'Chores',e:'🧹',c:'#e3b9e8'},{k:'study',n:'Study',e:'📚',c:'#ffb5da'},{k:'crafts',n:'Crafts',e:'🧶',c:'#d6f5ff'},{k:'watch',n:'Watch',e:'📺',c:'#f7c6f2'},
+{k:'poop',n:'Poop',e:'💩',c:'#e2c3a3'},{k:'exercise',n:'Workout',e:'🏃‍♀️',c:'#a6e5cc'},{k:'out',n:'Out',e:'👟',c:'#ffd6cc'},{k:'chores',n:'Chores',e:'🧹',c:'#e3b9e8'},{k:'study',n:'Study/Work',e:'📚',c:'#ffb5da'},{k:'crafts',n:'Crafts',e:'🧶',c:'#d6f5ff'},{k:'watch',n:'Watch',e:'📺',c:'#f7c6f2'},
 {k:'bath',n:'Wash up',e:'🪥',c:'#9fe2df'},{k:'skincare',n:'Skincare',e:'🧴',c:'#d3eaa9'},{k:'sleepy',n:'Sleepy',e:'🥱',c:'#dde3ff'},{k:'sleep',n:'Sleep',e:'😴',c:'#b6bff2'},{k:'meds',n:'Meds',e:'💊',c:'#cdb9f6'}];
 const byK=Object.fromEntries(CATS.map(c=>[c.k,c]));
 /* names used by older exports (Chinese / Japanese) so old CSV backups still import */
-const ALIAS={'醒来':'wake','体重':'weight','早餐':'breakfast','午餐':'lunch','晚餐':'dinner','加餐':'snack','喝水':'water','サプリ':'supp','便便':'poop','运动':'exercise','外出':'out','家务':'chores','学习':'study','手工':'crafts','洗澡':'bath','洗漱':'bath','护肤':'skincare','睡觉':'sleep','困了':'sleepy','吃药':'meds','看视频':'watch','看剧':'watch','视频':'watch'};
+const ALIAS={'醒来':'wake','体重':'weight','早餐':'breakfast','午餐':'lunch','晚餐':'dinner','加餐':'snack','喝水':'water','サプリ':'supp','便便':'poop','运动':'exercise','外出':'out','家务':'chores','学习':'study','作業':'study','作业':'study','工作':'study','Study':'study','手工':'crafts','洗澡':'bath','洗漱':'bath','护肤':'skincare','睡觉':'sleep','困了':'sleepy','吃药':'meds','看视频':'watch','看剧':'watch','视频':'watch'};
 CATS.forEach(c=>{ALIAS[c.n]=c.k;ALIAS[c.k]=c.k});
 const LS='tapline.v1',$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -199,7 +199,7 @@ function avgTime(list,k){const xs=list.filter(x=>x.k===k);if(!xs.length)return n
 const wts=list=>list.filter(x=>x.k==='weight'&&typeof x.v==='number');
 const avgW=list=>{const w=wts(list);return w.length?w.reduce((a,x)=>a+x.v,0)/w.length:null};
 /* Timed items (Study, Watch): one entry per session — t = start, end = stop time. A session started with a tap is "open" until tapped again. */
-const DUR={study:{ing:'Studying',ed:'Studied',title:'📚 Study time'},watch:{ing:'Watching',ed:'Watched',title:'📺 Watch time'}};
+const DUR={study:{ing:'Focusing',ed:'Focused',title:'📚 Study & work time'},watch:{ing:'Watching',ed:'Watched',title:'📺 Watch time'}};
 const durTxt=m=>{if(m>0&&m<.5)return '<1m';m=Math.max(0,Math.round(m));const h=Math.floor(m/60),mm=m%60;return h?`${h}h${mm?' '+mm+'m':''}`:`${mm}m`};
 function liveSess(k){let best=null;const now=Date.now();for(const m in months)(months[m]||[]).forEach(x=>{if(x.k===k&&typeof x.end!=='number'&&(x.open||k==='watch')&&x.t<=now&&now-x.t<18*36e5&&(!best||x.t>best.t))best=x});return best}
 function sessMins(x){if(!DUR[x.k])return 0;if(typeof x.end==='number')return Math.max(0,(x.end-x.t)/6e4);const lv=liveSess(x.k);return lv&&lv.id===x.id?Math.max(0,(Date.now()-x.t)/6e4):0}
