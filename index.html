@@ -198,8 +198,8 @@ function minsOf(t,k){const d=new Date(t);let m=d.getHours()*60+d.getMinutes();if
 function avgTime(list,k){const xs=list.filter(x=>x.k===k);if(!xs.length)return null;return xs.reduce((a,x)=>a+minsOf(x.t,k),0)/xs.length}
 const wts=list=>list.filter(x=>x.k==='weight'&&typeof x.v==='number');
 const avgW=list=>{const w=wts(list);return w.length?w.reduce((a,x)=>a+x.v,0)/w.length:null};
-/* Timed items (Study, Watch): one entry per session — t = start, end = stop time. A session started with a tap is "open" until tapped again. */
-const DUR={study:{ing:'Focusing',ed:'Focused',title:'📚 Study & work time'},watch:{ing:'Watching',ed:'Watched',title:'📺 Watch time'}};
+/* Timed items (Study, Workout, Watch): one entry per session — t = start, end = stop time. A session started with a tap is "open" until tapped again. */
+const DUR={study:{ing:'Focusing',ed:'Focused',title:'📚 Study & work time'},exercise:{ing:'Working out',ed:'Worked out',title:'🏃‍♀️ Workout time'},watch:{ing:'Watching',ed:'Watched',title:'📺 Watch time'}};
 const durTxt=m=>{if(m>0&&m<.5)return '<1m';m=Math.max(0,Math.round(m));const h=Math.floor(m/60),mm=m%60;return h?`${h}h${mm?' '+mm+'m':''}`:`${mm}m`};
 function liveSess(k){let best=null;const now=Date.now();for(const m in months)(months[m]||[]).forEach(x=>{if(x.k===k&&typeof x.end!=='number'&&(x.open||k==='watch')&&x.t<=now&&now-x.t<18*36e5&&(!best||x.t>best.t))best=x});return best}
 function sessMins(x){if(!DUR[x.k])return 0;if(typeof x.end==='number')return Math.max(0,(x.end-x.t)/6e4);const lv=liveSess(x.k);return lv&&lv.id===x.id?Math.max(0,(Date.now()-x.t)/6e4):0}
